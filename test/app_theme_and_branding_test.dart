@@ -656,7 +656,8 @@ void main() {
           reason: '$package uses a scalar hosted version constraint',
         );
       }
-      expect(pubspec, isNot(contains('dependency_overrides:')));
+      // SDK sources and immutable desktop preview pins are checked against
+      // pubspec.lock in sdk_dependency_contract_test.dart.
       expect(iosProject, isNot(contains('third_party/vesper-player-sdk')));
       expect(File('.gitmodules').existsSync(), isFalse);
       expect(Directory('third_party/vesper-player-sdk').existsSync(), isFalse);

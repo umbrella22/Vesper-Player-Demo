@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:vesper_media/bili/common/services/bili_platform_info.dart';
+import 'desktop_platform.dart';
 
 const biliAppDefaultOrientations = <DeviceOrientation>[];
 
@@ -131,6 +132,7 @@ Future<void> _refreshBiliAppPreferredOrientations({
 }
 
 Future<void> setBiliSystemUiMode(SystemUiMode systemUiMode) async {
+  if (isDesktopApp) return;
   if (systemUiMode == SystemUiMode.edgeToEdge) {
     // The platform channel delivers calls in FIFO order. Dispatch this group
     // together so a later fullscreen request always reaches the platform last.

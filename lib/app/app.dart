@@ -9,10 +9,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'design/app_theme_controller.dart';
+import 'desktop_platform.dart';
+import 'desktop_window_frame.dart';
+
 import 'package:vesper_media/media/design/app_visual_theme.dart';
 
-typedef AppSystemUiStyleBuilder =
-    SystemUiOverlayStyle Function(Brightness brightness);
+typedef AppSystemUiStyleBuilder = SystemUiOverlayStyle Function(
+  Brightness brightness,
+);
 
 /// 单供应商应用与通用 Material 壳之间的静态装配。
 ///
@@ -154,7 +158,12 @@ class _VesperAppState extends State<VesperApp> with WidgetsBindingObserver {
                       mediaSystemUiStyleForBrightness(theme.brightness),
             child: ColoredBox(
               color: theme.scaffoldBackgroundColor,
-              child: child ?? const SizedBox.shrink(),
+              child: isDesktopApp
+                  ? DesktopWindowFrame(
+                      title: widget.host.appTitle,
+                      child: child ?? const SizedBox.shrink(),
+                    )
+                  : child ?? const SizedBox.shrink(),
             ),
           ),
         );

@@ -126,6 +126,12 @@ final class SeekAwarePlayerController implements VesperPlayerController {
   Future<void> seekToLiveEdge() => _runUserSeek(_inner.seekToLiveEdge);
 
   @override
+  Future<void> setVolume(double volume) => _inner.setVolume(volume);
+
+  @override
+  Future<void> setMuted(bool muted) => _inner.setMuted(muted);
+
+  @override
   Future<void> setPlaybackRate(double rate) => _inner.setPlaybackRate(rate);
 
   @override

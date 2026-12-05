@@ -6,10 +6,11 @@ extension _MediaPlaybackPageTvLayout on _MediaPlaybackPageState {
     VesperPlayerController controller,
     VesperPlayerSnapshot snapshot,
   ) {
+    final desktop = DesktopPlaybackChrome.isAvailable(context);
     final isPlaying = snapshot.playbackState == VesperPlaybackState.playing;
     _requestTvPlaybackFocusAfterFrame();
 
-    return PopScope(
+    final stage = PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
@@ -155,17 +156,45 @@ extension _MediaPlaybackPageTvLayout on _MediaPlaybackPageState {
                         right: 0,
                         bottom: 0,
                         child: SignalBuilder(
-                          builder: (context) => _buildTvControlBar(
-                            controller,
-                            snapshot,
-                            isPlaying,
-                          ),
+                          builder: (context) {
+                            final bar = _buildTvControlBar(
+                              controller,
+                              snapshot,
+                              isPlaying,
+                              desktop: desktop,
+                            );
+                            if (!desktop) return bar;
+                            return Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 880,
+                                  ),
+                                  child: MouseRegion(
+                                    onEnter: (_) =>
+                                        DesktopPlaybackChrome.transportHover(
+                                          context,
+                                          true,
+                                        ),
+                                    onExit: (_) =>
+                                        DesktopPlaybackChrome.transportHover(
+                                          context,
+                                          false,
+                                        ),
+                                    child: bar,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     AnimatedPositioned(
                       duration: const Duration(milliseconds: 220),
                       curve: Curves.easeOutCubic,
-                      top: 0,
+                      top: desktop && _tvPanelOpen ? 34 : 0,
                       bottom: 0,
                       right: _tvPanelOpen ? 0 : -420,
                       width: 420,
@@ -186,6 +215,16 @@ extension _MediaPlaybackPageTvLayout on _MediaPlaybackPageState {
           ),
         ),
       ),
+    );
+    if (!desktop) return stage;
+    return DesktopPlaybackChrome(
+      playing: isPlaying,
+      controlsVisible: _tvControlBarVisible,
+      panelOpen: _tvPanelOpen || _playbackModalRouteOpen,
+      canHideControls: () => !_tvPanelOpen && !_playbackModalRouteOpen,
+      showControls: () => _showTvControls(pointer: true),
+      hideControls: _hideTvControlsAndRestoreFocus,
+      child: stage,
     );
   }
 
@@ -211,11 +250,12 @@ extension _MediaPlaybackPageTvLayout on _MediaPlaybackPageState {
     _hideTvControlsAndRestoreFocus();
   }
 
-  void _showTvControls() {
+  void _showTvControls({bool pointer = false}) {
     if (_tvControlBarVisible) {
       return;
     }
     _mutate(() {
+      _desktopPointerControls = pointer;
       _tvControlBarVisible = true;
     });
   }
@@ -672,33 +712,40 @@ extension _MediaPlaybackPageTvLayout on _MediaPlaybackPageState {
   Widget _buildTvControlBar(
     VesperPlayerController controller,
     VesperPlayerSnapshot snapshot,
-    bool isPlaying,
-  ) {
+    bool isPlaying, {
+    required bool desktop,
+  }) {
     final positionMs = snapshot.timeline.positionMs;
     final durationMs = snapshot.timeline.durationMs ?? 0;
     final ratio = snapshot.timeline.displayedRatio ?? 0.0;
 
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: desktop
+          ? BorderRadius.circular(20)
+          : const BorderRadius.vertical(top: Radius.circular(20)),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
         child: Container(
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x44000000), Color(0xEE000000)],
+              colors: desktop
+                  ? const [Color(0xCC29292D), Color(0xE0141417)]
+                  : const [Color(0x44000000), Color(0xEE000000)],
             ),
             border: const Border(
               top: BorderSide(color: Color(0x18FFFFFF), width: 0.5),
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(40, 20, 40, 36),
+          padding: desktop
+              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+              : const EdgeInsets.fromLTRB(40, 20, 40, 36),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                height: 28,
+                height: desktop ? 40 : 28,
                 child: Row(
                   children: [
                     SizedBox(
@@ -749,6 +796,19 @@ extension _MediaPlaybackPageTvLayout on _MediaPlaybackPageState {
                         ),
                       ),
                     ),
+                    if (desktop && snapshot.capabilities.supportsSessionVolume)
+                      DesktopSessionVolume(
+                        key: ValueKey(controller.playerId),
+                        volume: snapshot.volume,
+                        muted: snapshot.muted,
+                        compact: MediaQuery.sizeOf(context).width < 540,
+                        onMute: (muted) => _setDesktopSessionAudio(
+                          () => controller.setMuted(muted),
+                        ),
+                        onVolume: (volume) => _setDesktopSessionAudio(
+                          () => controller.setVolume(volume),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -764,7 +824,7 @@ extension _MediaPlaybackPageTvLayout on _MediaPlaybackPageState {
                     TvBarButton(
                       label: isPlaying ? '暂停' : '播放',
                       icon: isPlaying ? AppIcons.pauseFill : AppIcons.playFill,
-                      autofocus: !_tvPanelOpen,
+                      autofocus: !_tvPanelOpen && !_desktopPointerControls,
                       onTap: () {
                         if (isPlaying) {
                           controller.pause();
@@ -875,6 +935,14 @@ extension _MediaPlaybackPageTvLayout on _MediaPlaybackPageState {
         ),
       ),
     );
+  }
+
+  Future<void> _setDesktopSessionAudio(Future<void> Function() apply) async {
+    try {
+      await apply();
+    } catch (_) {
+      if (mounted) _showMessage('未能调整播放器音量，请重试。');
+    }
   }
 
   FocusNode _tvPanelButtonNode(TvPlaybackPanelType panel) {

@@ -1,6 +1,11 @@
 part of 'media_playback_view_model.dart';
 
 extension _MediaPlaybackControllerLifecycle on MediaPlaybackViewModel {
+  bool get _usesMobilePlaybackPolicies =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
   Future<VesperPlayerController> _createController() async {
     final generation = ++_controllerGeneration;
     _invalidatePlaybackSelectionRequests();
@@ -30,23 +35,27 @@ extension _MediaPlaybackControllerLifecycle on MediaPlaybackViewModel {
         _syncVideoAspectRatio();
       }
 
-      final sourceNormalizerFuture = mediaPlayerSourceNormalizerConfiguration();
-      final renderSurfaceKindFuture = _resolveRenderSurfaceKind();
-      final sourceNormalizerConfiguration = await sourceNormalizerFuture;
-      final renderSurfaceKind = await renderSurfaceKindFuture;
+      // Desktop uses the SDK defaults, not the mobile normalizer or surface policy.
+      final mobile = _usesMobilePlaybackPolicies;
+      final renderSurface = mobile ? _resolveRenderSurfaceKind() : null;
+      final sourceNormalizerConfiguration = mobile
+          ? await mediaPlayerSourceNormalizerConfiguration()
+          : const VesperSourceNormalizerConfiguration();
       final initialSource = _sourceForMode(resolved, _sourceMode);
       if (initialSource == null) {
         throw StateError('当前条目没有可用的纯音频源。');
       }
-      nextController = await VesperPlayerController.create(
-        initialSource: initialSource,
-        renderSurfaceKind: renderSurfaceKind,
-        resiliencePolicy: mediaPlayerResiliencePolicy,
-        trackPreferencePolicy: mediaPlayerTrackPreferencePolicy,
-        preloadBudgetPolicy: mediaPlayerPreloadBudgetPolicy,
-        benchmarkConfiguration: mediaPlayerBenchmarkConfiguration(),
-        sourceNormalizerConfiguration: sourceNormalizerConfiguration,
-      );
+      nextController = mobile
+          ? await VesperPlayerController.create(
+              initialSource: initialSource,
+              renderSurfaceKind: await renderSurface!,
+              resiliencePolicy: mediaPlayerResiliencePolicy,
+              trackPreferencePolicy: mediaPlayerTrackPreferencePolicy,
+              preloadBudgetPolicy: mediaPlayerPreloadBudgetPolicy,
+              benchmarkConfiguration: mediaPlayerBenchmarkConfiguration(),
+              sourceNormalizerConfiguration: sourceNormalizerConfiguration,
+            )
+          : await VesperPlayerController.create(initialSource: initialSource);
       if (_isDisposed || generation != _controllerGeneration) {
         await nextController.dispose();
         throw const _PlaybackSourceObsoleted();
@@ -54,10 +63,13 @@ extension _MediaPlaybackControllerLifecycle on MediaPlaybackViewModel {
       _resetPlaybackRecoveryState(clearPendingNotice: true);
       startupTiming?.bindController(nextController.playerId);
       await _replaceControllerEventSubscription(nextController, generation);
-      try {
-        await nextController.setPlaybackStallPolicy(mediaPlayerStallPolicy);
-      } catch (_) {
-        // Older or unsupported hosts retain the App watchdog fallback.
+      if (_usesMobilePlaybackPolicies ||
+          nextController.capabilities.supportsPlaybackStallPolicy) {
+        try {
+          await nextController.setPlaybackStallPolicy(mediaPlayerStallPolicy);
+        } catch (_) {
+          // The app watchdog also covers hosts that reject the native policy.
+        }
       }
       if (_isDisposed || generation != _controllerGeneration) {
         throw const _PlaybackSourceObsoleted();
@@ -235,7 +247,9 @@ extension _MediaPlaybackControllerLifecycle on MediaPlaybackViewModel {
     VesperPlayerSource? activeSource,
     MediaPlaybackEntry? activeEntry,
   }) async {
-    if (_isDisposed) {
+    if (_isDisposed ||
+        (!_usesMobilePlaybackPolicies &&
+            !controller.capabilities.supportsSystemPlayback)) {
       return;
     }
     try {

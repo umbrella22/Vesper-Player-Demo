@@ -17,6 +17,8 @@ import 'package:vesper_media/media/player/media_glass_sheet.dart';
 
 import '../diagnostics/media_diagnostics_report_share.dart';
 
+import 'desktop_playback_chrome.dart';
+import 'desktop_session_volume.dart';
 import 'media_listen_mode_view.dart';
 import 'media_video_content.dart';
 
@@ -166,6 +168,7 @@ class _MediaPlaybackPageState extends State<MediaPlaybackPage>
   bool _mobileStageCollapseFrameScheduled = false;
   int _presentationGeneration = 0;
   bool _tvControlBarVisible = false;
+  bool _desktopPointerControls = false;
   TvPlaybackPanelType _tvPanel = TvPlaybackPanelType.none;
   final FocusNode _tvPlaybackFocusNode = FocusNode(debugLabel: 'tv_playback');
   final Map<TvPlaybackPanelType, FocusNode> _tvPanelButtonFocusNodes =

@@ -136,8 +136,37 @@ Future<_PlaybackHarness> _pumpPlaybackPage(
   Widget? previousPage,
 }) async {
   final previousPlatform = VesperPlayerPlatform.instance;
+  if (defaultTargetPlatform == TargetPlatform.macOS) {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform_views, (
+      call,
+    ) async {
+      switch (call.method) {
+        case 'create':
+        case 'dispose':
+        case 'acceptGesture':
+        case 'rejectGesture':
+          return null;
+        default:
+          throw MissingPluginException(call.method);
+      }
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(
+        SystemChannels.platform_views,
+        null,
+      ),
+    );
+  }
+  final snapshot = initialSnapshot ?? _playbackSnapshot;
   final platform = _FakePlaybackVesperPlatform(
-    initialSnapshot: initialSnapshot ?? _playbackSnapshot,
+    initialSnapshot: snapshot.copyWith(
+      capabilities: VesperPlayerCapabilities.fromMap({
+        ...snapshot.capabilities.toMap(),
+        'supportsPlaybackStallPolicy': true,
+        'supportsSystemPlayback': true,
+      }),
+    ),
   );
   VesperPlayerPlatform.instance = platform;
   addTearDown(() {
@@ -205,9 +234,8 @@ Future<_PlaybackHarness> _pumpPlaybackPage(
   );
   if (previousPage != null) {
     unawaited(
-      Navigator.of(
-        tester.element(find.byWidget(previousPage)),
-      ).push<void>(MaterialPageRoute(builder: (_) => playbackPage)),
+      Navigator.of(tester.element(find.byWidget(previousPage)))
+          .push<void>(MaterialPageRoute(builder: (_) => playbackPage)),
     );
   }
   await tester.pump();

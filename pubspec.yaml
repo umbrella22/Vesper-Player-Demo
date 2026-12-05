@@ -31,11 +31,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  vesper_player: ^0.11.0
-  vesper_player_ui: ^0.11.0
-  vesper_player_external_playback: ^0.11.0
-  vesper_player_source_normalizer_ffmpeg: ^0.11.0
-  vesper_player_remux_ffmpeg: ^0.11.0
+  vesper_player: 0.14.0
+  vesper_player_macos: 0.14.0
+  vesper_player_desktop: 0.14.0
+  vesper_player_ui: 0.14.0
+  vesper_player_external_playback: 0.14.0
+  vesper_player_source_normalizer_ffmpeg: 0.14.0
+  vesper_player_remux_ffmpeg: 0.14.0
   crypto: ^3.0.8
   cupertino_ui: ^1.1.7
   material_ui: ^1.11.1
@@ -50,12 +52,16 @@ dependencies:
   cached_network_image: ^4.0.7
   flutter_cache_manager: ^3.5.0
   qr: ^4.0.1
+  window_manager: ^0.5.2
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  yaml: ^3.1.4
 
 flutter:
   uses-material-design: true
@@ -64,3 +70,57 @@ flutter:
     - family: RemixIcon
       fonts:
         - asset: asset/icons/remixicon.ttf
+
+# Pre-release integration: the platform interface, plugins and SwiftPM bridge
+# must come from the same SDK revision. Do not use a machine-local checkout.
+dependency_overrides:
+  vesper_player:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player
+  vesper_player_android:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player_android
+  vesper_player_ios:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player_ios
+  vesper_player_platform_interface:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player_platform_interface
+  vesper_player_external_playback:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player_external_playback
+  vesper_player_source_normalizer_ffmpeg:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player_source_normalizer_ffmpeg
+  vesper_player_remux_ffmpeg:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player_remux_ffmpeg
+  vesper_player_ui:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player_ui
+  vesper_player_macos:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player_macos
+  vesper_player_desktop:
+    git:
+      url: https://github.com/umbrella22/Vesper.git
+      ref: 5dba8755f4bf075bc61e1ce9b531e930ebb10703
+      path: lib/flutter/vesper_player_desktop

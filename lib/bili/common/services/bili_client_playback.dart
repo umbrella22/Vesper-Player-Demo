@@ -152,7 +152,11 @@ extension _BiliClientPlaybackImplementation on BiliClient {
   }
 
   bool _supportsDashPlaybackPlatform(TargetPlatform platform) {
-    return platform == TargetPlatform.android || platform == TargetPlatform.iOS;
+    return platform == TargetPlatform.android ||
+        platform == TargetPlatform.iOS ||
+        platform == TargetPlatform.macOS ||
+        platform == TargetPlatform.linux ||
+        platform == TargetPlatform.windows;
   }
 
   Future<({List<BiliSubtitleTrack> tracks, String? error})>

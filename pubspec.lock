@@ -158,6 +158,11 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.5.0"
+  flutter_driver:
+    dependency: transitive
+    description: flutter
+    source: sdk
+    version: "0.0.0"
   flutter_hooks:
     dependency: transitive
     description:
@@ -237,6 +242,11 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  fuchsia_remote_debug_protocol:
+    dependency: transitive
+    description: flutter
+    source: sdk
+    version: "0.0.0"
   hooks:
     dependency: transitive
     description:
@@ -261,6 +271,11 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.2"
+  integration_test:
+    dependency: "direct dev"
+    description: flutter
+    source: sdk
+    version: "0.0.0"
   intl:
     dependency: transitive
     description:
@@ -293,6 +308,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
+  json_annotation:
+    dependency: transitive
+    description:
+      name: json_annotation
+      sha256: "2a743920d81b7910627f68ee2c9ac1fc0bfee32b9fc3403587d7c6791ca12f80"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.12.0"
   leak_tracker:
     dependency: transitive
     description:
@@ -501,6 +524,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.0"
+  process:
+    dependency: transitive
+    description:
+      name: process
+      sha256: "4242ba3508d37e01808bdf71ad1d5bb93a8d671bf2e7450e6b1b353fb0808891"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.0.6"
   pub_semver:
     dependency: "direct main"
     description:
@@ -533,6 +564,46 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.28.0"
+  screen_retriever:
+    dependency: transitive
+    description:
+      name: screen_retriever
+      sha256: ace919117a7520c13a50a6259e60c4a0d4cbe98809468792a91b5c5adada2aa6
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_linux:
+    dependency: transitive
+    description:
+      name: screen_retriever_linux
+      sha256: "7b52006a5ceae1f3d5af7f77188c3290d6e7d8ded16d99809bea84967c65c257"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_macos:
+    dependency: transitive
+    description:
+      name: screen_retriever_macos
+      sha256: a1489b99cce597c45a54b9aae1cd94c8d4705353b7e0bb2457a6e4de44e0ad8a
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_platform_interface:
+    dependency: transitive
+    description:
+      name: screen_retriever_platform_interface
+      sha256: "94a5535277510a63184ca178ce12a1449bc0b38618879aa1c18bf57369c5064a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_windows:
+    dependency: transitive
+    description:
+      name: screen_retriever_windows
+      sha256: dafc6922b0bfbf1d48cf3ccbf519b4fff47bdcb820da1728ea6db675fecc9324
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
   signals:
     dependency: "direct main"
     description:
@@ -642,6 +713,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  sync_http:
+    dependency: transitive
+    description:
+      name: sync_http
+      sha256: c98e5af8b82c620279a77463f3559eddd61017cc1c6502b57b62a07fff84b221
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.2"
   synchronized:
     dependency: transitive
     description:
@@ -693,67 +772,93 @@ packages:
   vesper_player:
     dependency: "direct main"
     description:
-      name: vesper_player
-      sha256: "29cd7ecf88cd43edc255114b48ab505f4d2e81d142950f2881ddc2b1388b9a75"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.11.0"
+      path: "lib/flutter/vesper_player"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
   vesper_player_android:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: vesper_player_android
-      sha256: eb52029733c508994f84709aded00c50098b149fd5337bc057deb80f5e0a6334
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.11.0"
+      path: "lib/flutter/vesper_player_android"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
+  vesper_player_desktop:
+    dependency: "direct main"
+    description:
+      path: "lib/flutter/vesper_player_desktop"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
   vesper_player_external_playback:
     dependency: "direct main"
     description:
-      name: vesper_player_external_playback
-      sha256: "18d5ffcfa156d7e2206b80e1afcdbf364decb3675a03309b8a9b76e88ddc37bc"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.11.0"
+      path: "lib/flutter/vesper_player_external_playback"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
   vesper_player_ios:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: vesper_player_ios
-      sha256: "88c916b6ba05a71f0af92479c7d63a8c506c49592e8282b629863f921e3d74d0"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.11.0"
+      path: "lib/flutter/vesper_player_ios"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
+  vesper_player_macos:
+    dependency: "direct main"
+    description:
+      path: "lib/flutter/vesper_player_macos"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
   vesper_player_platform_interface:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: vesper_player_platform_interface
-      sha256: d3b52bb3c3b9c6eb85561876c263204cd0891a956fe51ea4f1a6d41c191e15e7
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.11.0"
+      path: "lib/flutter/vesper_player_platform_interface"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
   vesper_player_remux_ffmpeg:
     dependency: "direct main"
     description:
-      name: vesper_player_remux_ffmpeg
-      sha256: e03ecdfe1c2af50eb988f5febfbfae897607b88706763efd0e1c3d98efdc1c25
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.11.0"
+      path: "lib/flutter/vesper_player_remux_ffmpeg"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
   vesper_player_source_normalizer_ffmpeg:
     dependency: "direct main"
     description:
-      name: vesper_player_source_normalizer_ffmpeg
-      sha256: "073891a78d6b8815cc5b2a3ef3c07393669db4ff8868819e46ba9b67c44ef05d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.11.0"
+      path: "lib/flutter/vesper_player_source_normalizer_ffmpeg"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
   vesper_player_ui:
     dependency: "direct main"
     description:
-      name: vesper_player_ui
-      sha256: "9f6ce4e1927a41b13d45449245d7e4330c4babb02a48513776889077cf558530"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.11.0"
+      path: "lib/flutter/vesper_player_ui"
+      ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      resolved-ref: "5dba8755f4bf075bc61e1ce9b531e930ebb10703"
+      url: "https://github.com/umbrella22/Vesper.git"
+    source: git
+    version: "0.14.0"
   vm_service:
     dependency: transitive
     description:
@@ -770,6 +875,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.2"
+  webdriver:
+    dependency: transitive
+    description:
+      name: webdriver
+      sha256: "28b82ec894fed45dd71c23ba62d1af973ed97dd59a4f5790a4d38b0b13e5657e"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.2.0"
   win32:
     dependency: transitive
     description:
@@ -778,6 +891,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.4.0"
+  window_manager:
+    dependency: "direct main"
+    description:
+      name: window_manager
+      sha256: "05c231fd7b23d2380f14c5cc10b7b93d60d4fa4a2fb4e0f032de27e44b5560e9"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.2"
   xdg_directories:
     dependency: transitive
     description:
@@ -787,7 +908,7 @@ packages:
     source: hosted
     version: "1.1.0"
   yaml:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: yaml
       sha256: f67cdd8e07d3c6329146aaef1ba043542b3134c12489f553ca9a7435d1068aea

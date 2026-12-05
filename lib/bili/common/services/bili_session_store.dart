@@ -24,6 +24,11 @@ final class BiliFlutterSessionSecureStorage
       iOptions: IOSOptions(
         accessibility: KeychainAccessibility.first_unlock_this_device,
       ),
+      // Keep the existing macOS TV Keychain service so upgrades retain login.
+      mOptions: MacOsOptions(
+        accountName: 'dev.vesper.tvexperiment.vesperMedia.bili-session',
+        usesDataProtectionKeychain: false,
+      ),
     ),
   });
 

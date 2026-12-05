@@ -284,7 +284,11 @@ extension MediaPlaybackListenMode on MediaPlaybackViewModel {
     VesperPlayerController controller,
     _ListenVideoPolicyRestore restore,
   ) async {
-    if (restore.qualityOptionId != null || restore.codecIdentity != null) {
+    final capabilities = controller.snapshot.capabilities;
+    if (restore.qualityOptionId != null ||
+        restore.codecIdentity != null ||
+        (!capabilities.supportsAbrPolicy &&
+            capabilities.supportsVideoTrackSelection)) {
       final fallbackMessage = await _applyPlaybackSelection(
         optionId: restore.qualityOptionId,
         codecIdentity: restore.codecIdentity,

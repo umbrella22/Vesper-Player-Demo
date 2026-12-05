@@ -2,7 +2,7 @@
 
 Vesper 是一个由
 [`vesper-player-sdk`](https://github.com/umbrella22/Vesper) 驱动的 Flutter 媒体客户端，
-覆盖手机与 Android TV。应用以中性的银雾视觉系统承载浏览、账号、搜索、播放和
+覆盖手机与 Android TV，并提供原生桌面预览（与 PlayCover 版分开）。应用以中性的银雾视觉系统承载浏览、账号、搜索、播放和
 离线媒体流程，同时验证 Vesper Player 在 Android 原生 DASH、iOS DASH-to-HLS
 bridge、progressive 后备、本地会话和发布构建等链路里的表现。
 
@@ -121,6 +121,32 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+## 原生桌面预览
+
+macOS、Linux 和 Windows 共用应用的 TV 首页、搜索和播放页，默认在**普通窗口**打开。浏览时可拖动标题栏；播放时画面延伸到窗口顶部，鼠标移出控件约 3 秒后标题和播放浮层收起。移动鼠标或按上下方向键可唤回；暂停或打开面板时不会自动隐藏。静音和音量条只控制当前视频，不改系统音量。
+
+桌面依赖来自 `pubspec.lock` 中锁定的同一 Vesper Git 提交，macOS 的 SwiftPM 桥接已随插件提供。宿主仍需准备 **libmpv**。不要用本机 SDK 路径替换这些依赖，也不要把本地运行库或用户数据加入 Git。
+
+| 平台 | 运行条件 |
+| --- | --- |
+| macOS | 默认构建 Apple Silicon 本机预览。App Sandbox 需要内嵌可重定位的 libmpv 及依赖；仅安装 Homebrew mpv 不够。此预览不是已公证的分发包。 |
+| Linux | 安装 Flutter Linux 构建工具、SDK 所需 Rust 工具链以及与架构匹配的 `libmpv.so.2`。使用 `flutter build linux --release`，保留整个 bundle。 |
+| Windows | 在 Windows 上使用 Flutter、Visual Studio C++ 和 Rust MSVC 工具链构建，匹配架构的 `libmpv-2.dll` 及依赖需与程序一起提供。不能用 Wine 结果替代原生 Windows 验收。 |
+
+macOS 本机构建（先安装 Homebrew mpv）：
+
+```sh
+flutter pub get --enforce-lockfile
+python3 -m venv .build/mpv-tools
+.build/mpv-tools/bin/python -m pip install 'delocate==0.13.0'
+PATH="$PWD/.build/mpv-tools/bin:$PATH" bash scripts/prepare_macos_runtime.sh
+flutter build macos --release
+```
+
+准备脚本将 libmpv 的依赖复制到已忽略的 `macos/HostRuntime/`，只给这些本机库做 ad-hoc 签名；如需换库，先移走旧目录。要分发桌面包，需另外处理运行库许可证、签名与平台发布流程。现有 Android/iOS 更新器不会把 PlayCover IPA 当作原生 Mac 更新。
+
+用 `bash scripts/test_macos_tv_guest.sh BV1xx411c7mD` 可从 TV 首页验证公开视频的首帧、暂停/继续、音量和返回。该测试用单独的沙箱和临时会话，不访问日常登录状态；可替换成其他访客可播的 BV 号。桌面 SDK 预览不等于所有移动能力都有桌面实现，特别是 Linux/Windows 的离线下载。
 
 ## 构建
 

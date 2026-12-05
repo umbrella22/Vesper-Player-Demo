@@ -1797,6 +1797,37 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('桌面端返回自动清晰度时使用原生视频轨道选择', (tester) async {
+      final video = _shellSnapshot.copyWith(
+        capabilities: const VesperPlayerCapabilities(
+          supportsVideoTrackSelection: true,
+        ),
+      );
+      final harness = await pumpShell(
+        tester,
+        initialSnapshot: video,
+        presentationMode: MediaPlaybackPresentationMode.tv,
+      );
+      harness.platform.selectedSourceSuccessSnapshot = video;
+      await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('听视频'));
+      await tester.pumpAndSettle();
+      expect(harness.viewModel.sourceMode, MediaPlaybackSourceMode.audioOnly);
+      final before = harness.platform.videoTrackSelections.length;
+      final abrBefore = harness.platform.abrPolicyCalls.length;
+
+      await tester.tap(find.byKey(const ValueKey<String>('listen-return-video')));
+      await tester.pumpAndSettle();
+      expect(harness.viewModel.sourceMode, MediaPlaybackSourceMode.video);
+      expect(harness.viewModel.selectedQualityOptionId, isNull);
+      expect(
+        harness.platform.videoTrackSelections.skip(before).map((s) => s.mode),
+        [VesperTrackSelectionMode.auto],
+      );
+      expect(harness.platform.abrPolicyCalls, hasLength(abrBefore));
+    });
+
     testWidgets('切源快照晚于方法回包时仍按旧进度恢复', (tester) async {
       final harness = await pumpShell(
         tester,
@@ -4470,6 +4501,7 @@ final class _ShellFakePlatform extends VesperPlayerPlatform {
   final seekDeltas = <int>[];
   final seekRatios = <double>[];
   final selectedSources = <VesperPlayerSource>[];
+  final videoTrackSelections = <VesperTrackSelection>[];
   final playbackRates = <double>[];
   final abrPolicyCalls =
       <({VesperAbrPolicy policy, int? expectedCatalogRevision})>[];
@@ -4781,7 +4813,9 @@ final class _ShellFakePlatform extends VesperPlayerPlatform {
   Future<void> setVideoTrackSelection(
     String playerId,
     VesperTrackSelection selection,
-  ) async {}
+  ) async {
+    videoTrackSelections.add(selection);
+  }
 
   @override
   Future<void> setAudioTrackSelection(

@@ -8,6 +8,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'app/desktop_window_frame.dart';
 import 'app/design/app_glass_startup_policy.dart';
 import 'app/home_page.dart';
 import 'app/services/app_settings_store.dart';
@@ -379,8 +380,8 @@ void _logStartupFallback(String stage, Object error) {
   debugPrint('[Startup] $stage failed: ${error.runtimeType}');
 }
 
-Future<void> runPlatformApp() {
+Future<void> runPlatformApp() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await configureDesktopWindow();
   runApp(const PlatformAppBootstrap());
-  return Future<void>.value();
 }

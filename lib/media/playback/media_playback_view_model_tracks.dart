@@ -11,6 +11,13 @@ extension _MediaPlaybackTrackSelection on MediaPlaybackViewModel {
     }
     try {
       if (optionId == null && codecIdentity == null) {
+        if (!controller.snapshot.capabilities.supportsAbrPolicy &&
+            controller.snapshot.capabilities.supportsVideoTrackSelection) {
+          await controller.setVideoTrackSelection(
+            const VesperTrackSelection.auto(),
+          );
+          return null;
+        }
         await controller.setAbrPolicy(const VesperAbrPolicy.auto());
         return null;
       }
@@ -39,6 +46,14 @@ extension _MediaPlaybackTrackSelection on MediaPlaybackViewModel {
           bitRate > 0) {
         await controller.setAbrPolicy(
           VesperAbrPolicy.constrained(maxBitRate: bitRate),
+        );
+        return null;
+      }
+
+      if (nativeTrack != null &&
+          snapshot.capabilities.supportsVideoTrackSelection) {
+        await controller.setVideoTrackSelection(
+          VesperTrackSelection.track(nativeTrack.id),
         );
         return null;
       }

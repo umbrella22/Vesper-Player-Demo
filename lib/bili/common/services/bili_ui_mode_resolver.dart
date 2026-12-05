@@ -1,4 +1,6 @@
+import 'package:vesper_media/app/desktop_platform.dart';
 import 'package:vesper_media/app/services/app_settings_store.dart';
+
 import 'bili_platform_info.dart';
 
 enum BiliUiMode { phone, tv }
@@ -18,8 +20,8 @@ final class BiliUiModeResolver {
   BiliUiMode? get currentMode => _currentMode;
 
   Future<BiliUiMode> resolveEffectiveUiMode({bool? knownForceTvMode}) async {
-    final forceTvMode = knownForceTvMode ?? await _appSettings.getForceTvMode();
-    if (forceTvMode) {
+    if (isDesktopApp ||
+        (knownForceTvMode ?? await _appSettings.getForceTvMode())) {
       _currentMode = BiliUiMode.tv;
       return BiliUiMode.tv;
     }

@@ -24,6 +24,9 @@ extension _MediaPlaybackPageActions on _MediaPlaybackPageState {
         key == LogicalKeyboardKey.escape;
     final route = ModalRoute.of(context);
     final current = route?.isCurrent == true && !_playbackModalRouteOpen;
+    if (current && DesktopPlaybackChrome.isAvailable(context)) {
+      DesktopPlaybackChrome.keyboardActivity(context);
+    }
     if (current &&
         (key == LogicalKeyboardKey.mediaPlay ||
             key == LogicalKeyboardKey.mediaPause)) {
@@ -60,6 +63,12 @@ extension _MediaPlaybackPageActions on _MediaPlaybackPageState {
         return false;
       }
       final snapshot = controller.snapshot;
+      if (DesktopPlaybackChrome.isAvailable(context) &&
+          (key == LogicalKeyboardKey.arrowUp ||
+              key == LogicalKeyboardKey.arrowDown)) {
+        _showTvControls();
+        return true;
+      }
       if (key == LogicalKeyboardKey.arrowLeft) {
         _seekTvBy(snapshot, -10000);
         return true;
