@@ -83,7 +83,7 @@ Vesper 从未在任何平台上架和收费（包括 App Store、TestFlight 与 
 
 - Android：`minSdk 26`，当前 release 目标为 `arm64-v8a`，仅提供ARM64。
 - iOS：支持客户端、登录、搜索、feed、DASH-to-HLS bridge
-- Flutter desktop：当前阶段不在目标范围内。
+- Flutter desktop：macOS、Linux 和 Windows 提供普通窗口 TV 模式预览，见下方「原生桌面预览」。
 - 目标视频平台流程主要面向 guest Web API 能解析的公开视频。需要登录、地区受限
   或受保护的视频可能无法解析或播放。
 
@@ -91,9 +91,8 @@ Vesper 从未在任何平台上架和收费（包括 App Store、TestFlight 与 
 
 - App 根目录：当前 Flutter 仓库。
 - Flutter 业务代码：`lib/`。
-- Flutter 通过 `pubspec.yaml` 中的 hosted version constraint 消费 Vesper SDK。
-- 应用仓库不构建或嵌入 SDK 原生制品；Vesper federated packages 必须提供可解析
-  的 Android Maven 与 iOS SwiftPM 制品。
+- 移动端和 macOS 的 Vesper Flutter 包来自 pub.dev；Android 的原生依赖由 Maven 解析，iOS 由 SwiftPM 解析。
+- Linux/Windows 的 `vesper_player_desktop` 是源码插件，从 SDK 的正式 Git 标签构建。运行 `flutter pub get --enforce-lockfile` 可验证提交的依赖锁。
 - 原生辅助脚本：`scripts/`，详见 [`scripts/README.md`](scripts/README.md)。
 
 ```text
@@ -126,7 +125,7 @@ flutter run
 
 macOS、Linux 和 Windows 共用应用的 TV 首页、搜索和播放页，默认在**普通窗口**打开。浏览时可拖动标题栏；播放时画面延伸到窗口顶部，鼠标移出控件约 3 秒后标题和播放浮层收起。移动鼠标或按上下方向键可唤回；暂停或打开面板时不会自动隐藏。静音和音量条只控制当前视频，不改系统音量。
 
-桌面依赖来自 `pubspec.lock` 中锁定的同一 Vesper Git 提交，macOS 的 SwiftPM 桥接已随插件提供。宿主仍需准备 **libmpv**。不要用本机 SDK 路径替换这些依赖，也不要把本地运行库或用户数据加入 Git。
+`vesper_player_macos` 的 pub.dev 包自带双架构 SwiftPM 桥接，无需另下二进制。只有 Linux/Windows 插件使用与主包版本对应的 Git 标签，具体提交记录在 `pubspec.lock`。桌面宿主仍需准备 **libmpv**；不要把本机 SDK 路径、运行库或用户数据加入 Git。
 
 | 平台 | 运行条件 |
 | --- | --- |
