@@ -33,12 +33,7 @@ dependencies:
     sdk: flutter
   vesper_player: 0.15.0
   vesper_player_macos: 0.15.0
-  # Linux/Windows: use the tagged source adapter for a portable lockfile.
-  vesper_player_desktop:
-    git:
-      url: https://github.com/umbrella22/Vesper.git
-      ref: v0.15.0
-      path: lib/flutter/vesper_player_desktop
+  vesper_player_desktop: 0.15.0
   vesper_player_ui: 0.15.0
   vesper_player_external_playback: 0.15.0
   vesper_player_source_normalizer_ffmpeg: 0.15.0

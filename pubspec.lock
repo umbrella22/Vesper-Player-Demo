@@ -788,11 +788,10 @@ packages:
   vesper_player_desktop:
     dependency: "direct main"
     description:
-      path: "lib/flutter/vesper_player_desktop"
-      ref: "v0.15.0"
-      resolved-ref: "5bebc01924b9825c72f3237e9d3fa33cf1010a8b"
-      url: "https://github.com/umbrella22/Vesper.git"
-    source: git
+      name: vesper_player_desktop
+      sha256: "5c695a9a2acb40196488bbfaf596d63bec70c3401a3755ca12cca4adb0f50e0b"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.15.0"
   vesper_player_external_playback:
     dependency: "direct main"
