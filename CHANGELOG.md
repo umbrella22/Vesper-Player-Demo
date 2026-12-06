@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.19.0](https://github.com/umbrella22/Vesper-Player-Demo/compare/vesper_media-v1.18.4...vesper_media-v1.19.0) (2026-12-06)
+
+
+### Features
+
+* **desktop:** 接入线上 Vesper 候选并提供普通窗口 TV 客户端 ([9c08b68](https://github.com/umbrella22/Vesper-Player-Demo/commit/9c08b68c611a90dd403ba8189605bc047b6beb8f))
+* **release:** 为五个桌面目标打包并在所有制品验证后发布 ([#23](https://github.com/umbrella22/Vesper-Player-Demo/issues/23)) ([bfe5dee](https://github.com/umbrella22/Vesper-Player-Demo/commit/bfe5deedbfe1e1d26c568d480abbee8a7904442e))
+
 ## [1.18.4](https://github.com/umbrella22/Vesper-Player-Demo/compare/vesper_media-v1.18.3...vesper_media-v1.18.4) (2026-11-24)
 
 
