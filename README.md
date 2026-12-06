@@ -15,6 +15,20 @@ Vesper 从未在任何平台上架和收费（包括 App Store、TestFlight 与 
 
 **如果您在任何平台上看到有人以收费方式提供本项目的服务或应用，请注意这是未经授权的行为，并且与我们的原始意图不符。我们强烈谴责将本项目用于商业盈利的行为，由此引发的任何安全风险与此项目无关。**
 
+## 下载
+
+从 [GitHub Releases](https://github.com/umbrella22/Vesper-Player-Demo/releases/latest) 选择与系统和处理器匹配的文件。每个文件都有同名的 `.sha256`；桌面版不使用 Android / PlayCover 应用内更新器。
+
+| 系统 | 架构 | 下载与安装 |
+| --- | --- | --- |
+| Windows | x64（Intel/AMD）、ARM64 | 解压整个 `.zip`，运行 `vesper_media.exe`。包内含 libmpv；全新系统如果缺少运行库，请安装微软官方对应架构的 [Visual C++ v14 Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)。 |
+| Linux | x64、ARM64 | Debian/Ubuntu 系用 `sudo apt install ./文件.deb`，Fedora 用 `sudo dnf install ./文件.rpm`，由包管理器安装 libmpv。无需安装时可选自带播放库的 `.AppImage`，先 `chmod +x 文件.AppImage` 再运行。 |
+| macOS | Apple Silicon（ARM64） | 打开 `.dmg`，将 Vesper 拖入 Applications。已内置 libmpv，仅 ad-hoc 签名，未经 Apple 公证。 |
+| Android / Android TV | ARM64 | `*-android-arm64-release.apk`，沿用发布签名。 |
+| iOS / PlayCover | ARM64 | iPhone、iPad 自行重签 `*-ios-unsigned.ipa`；PlayCover 选择 `*-ios-playcover.ipa`。 |
+
+Linux 构建基线为 Ubuntu 26.04；原生包依赖 glibc ≥ 2.39、GTK 3 和 libmpv（客户端 API 2.5 或更高的 2.x 版本）。桌面会话需提供 Secret Service（如 GNOME Keyring）用于账号安全存储。AppImage 仍需兼容的 glibc 和系统图形驱动；Linux x64 AppImage 内的 Ubuntu 运行库使用 x86-64-v3，旧款 Intel/AMD 机器优先尝试原生包，并非所有旧发行版均可运行。原生包可用的编解码器取决于发行版；若 Fedora 的系统库不支持某种视频格式，可选内置播放库的 AppImage。其他发行版可按下文从源码构建；没有 32 位 x86、32 位 ARM 或 Intel Mac 二进制包。
+
 ## 当前项目已有功能
 
 - App 模式：面向手机触控场景，提供主题自适应的首页、搜索、分区、账号、媒体库、
@@ -144,7 +158,7 @@ PATH="$PWD/.build/mpv-tools/bin:$PATH" bash scripts/prepare_macos_runtime.sh
 flutter build macos --release
 ```
 
-准备脚本将 libmpv 的依赖复制到已忽略的 `macos/HostRuntime/`，只给这些本机库做 ad-hoc 签名；如需换库，先移走旧目录。要分发桌面包，需另外处理运行库许可证、签名与平台发布流程。现有 Android/iOS 更新器不会把 PlayCover IPA 当作原生 Mac 更新。
+准备脚本将 libmpv 的依赖复制到已忽略的 `macos/HostRuntime/`，只给这些本机库做 ad-hoc 签名；如需换库，先移走旧目录。桌面打包脚本会从已解析的 SDK 和实际运行库收集许可证，并对封装后的制品做独立检查。现有 Android/iOS 更新器不会把 PlayCover IPA 当作原生 Mac 更新。
 
 用 `bash scripts/test_macos_tv_guest.sh BV1xx411c7mD` 可从 TV 首页验证公开视频的首帧、暂停/继续、音量和返回。该测试用单独的沙箱和临时会话，不访问日常登录状态；可替换成其他访客可播的 BV 号。桌面 SDK 预览不等于所有移动能力都有桌面实现，特别是 Linux/Windows 的离线下载。
 

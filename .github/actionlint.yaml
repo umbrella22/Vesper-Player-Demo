@@ -1,0 +1,4 @@
+# GitHub-hosted 26.04 images supported by our desktop SDK; actionlint < 1.8
+# does not yet recognize the labels.
+self-hosted-runner:
+  labels: [ubuntu-26.04, ubuntu-26.04-arm]

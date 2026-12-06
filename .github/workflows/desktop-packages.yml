@@ -1,0 +1,132 @@
+name: Desktop packages
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/desktop-packages.yml'
+      - 'scripts/desktop/**'
+      - 'scripts/*macos*'
+      - 'linux/**'
+      - 'windows/**'
+      - 'macos/**'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag_name:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package ${{ matrix.os }}-${{ matrix.arch }}
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {host: ubuntu-26.04, os: linux, arch: x64}
+          - {host: ubuntu-26.04-arm, os: linux, arch: arm64}
+          - {host: windows-2022, os: windows, arch: x64, msystem: UCRT64, mpv: mingw-w64-ucrt-x86_64-mpv}
+          - {host: windows-11-arm, os: windows, arch: arm64, msystem: CLANGARM64, mpv: mingw-w64-clang-aarch64-mpv}
+          - {host: macos-26, os: macos, arch: arm64}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET_ARCH: ${{ matrix.arch }}
+      TARGET_OS: ${{ matrix.os }}
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag_name || github.sha }}
+          persist-credentials: false
+      - name: Verify source version
+        env:
+          TAG: ${{ inputs.tag_name }}
+        run: |
+          version=$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)(\+[0-9]+)?$/\1/p' pubspec.yaml)
+          test -n "$version"
+          if [[ -n "$TAG" ]]; then
+            test "$TAG" = "vesper_media-v$version"
+            test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$(git rev-parse HEAD)"
+          fi
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: subosito/flutter-action@v2
+        if: runner.arch == 'X64' || runner.os == 'macOS'
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+      - name: Bootstrap Flutter on native Linux/Windows ARM64
+        if: runner.arch == 'ARM64' && runner.os != 'macOS'
+        uses: actions/checkout@v7
+        with:
+          repository: flutter/flutter
+          ref: '3.50.0'
+          path: .flutter-sdk
+          persist-credentials: false
+      - if: runner.arch == 'ARM64' && runner.os != 'macOS'
+        run: |
+          bin="$GITHUB_WORKSPACE/.flutter-sdk/bin"
+          if [[ "$RUNNER_OS" == Windows ]]; then bin=$(cygpath -w "$bin"); fi
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Install Linux build, packaging and window-test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libmpv2 libsqlite3-0 xvfb xauth xdotool dbus-x11 desktop-file-utils rpm cpio squashfs-tools
+      - name: Install Windows playback runtime
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.msystem }}
+          install: ${{ matrix.mpv }}
+          update: true
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: echo "MPV_PREFIX=$(cygpath -w "$MINGW_PREFIX")" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v6
+        if: runner.os == 'Windows'
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.arch }}
+      - if: runner.os == 'Windows'
+        run: python -m pip install pefile==2024.8.26
+
+      - name: Prepare relocatable Apple Silicon playback runtime
+        if: runner.os == 'macOS'
+        run: |
+          brew list --versions mpv >/dev/null || brew install mpv
+          python3 -m venv "$RUNNER_TEMP/mpv-tools"
+          "$RUNNER_TEMP/mpv-tools/bin/python" -m pip install delocate==0.13.0
+          PATH="$RUNNER_TEMP/mpv-tools/bin:$PATH" bash scripts/prepare_macos_runtime.sh
+      - name: Build the application from its locked dependencies
+        run: |
+          flutter --version
+          flutter pub get --enforce-lockfile
+          flutter build "$TARGET_OS" --no-pub --release -t lib/main.dart
+      - name: Package and verify
+        run: |
+          case "$TARGET_OS" in
+            linux) bash scripts/desktop/linux.sh "$APP_VERSION" "$TARGET_ARCH" dist ;;
+            windows) python scripts/desktop/windows.py "$APP_VERSION" "$TARGET_ARCH" dist ;;
+            macos) bash scripts/desktop/macos.sh "$APP_VERSION" dist ;;
+          esac
+      - name: Install and launch DEB and RPM on clean Debian and Fedora
+        if: runner.os == 'Linux'
+        run: bash scripts/desktop/test-native-packages.sh dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

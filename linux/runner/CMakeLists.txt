@@ -20,6 +20,10 @@ apply_standard_settings(${BINARY_NAME})
 add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 
 # Add dependency libraries. Add any application-specific dependencies here.
+# Flutter 3.50.0 exports a partial LLVM unwinder (flutter/flutter#196402).
+# Load the system unwinder *before* the engine: otherwise even caught plugin
+# exceptions (e.g. an unavailable keyring) can abort the desktop process.
+target_link_libraries(${BINARY_NAME} PRIVATE "-Wl,--push-state,--no-as-needed" gcc_s "-Wl,--pop-state")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 
