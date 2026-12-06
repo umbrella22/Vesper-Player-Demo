@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+app="$here/usr/vesper"
+export LD_LIBRARY_PATH="$app/lib:$app/runtime${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export VESPER_LIBMPV_PATH="$app/runtime/libmpv.so.2"
+exec "$app/vesper_media" "$@"
