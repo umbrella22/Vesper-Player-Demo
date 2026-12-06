@@ -27,7 +27,7 @@ Vesper 从未在任何平台上架和收费（包括 App Store、TestFlight 与 
 | Android / Android TV | ARM64 | `*-android-arm64-release.apk`，沿用发布签名。 |
 | iOS / PlayCover | ARM64 | iPhone、iPad 自行重签 `*-ios-unsigned.ipa`；PlayCover 选择 `*-ios-playcover.ipa`。 |
 
-Linux 构建基线为 Ubuntu 26.04；原生包依赖 glibc ≥ 2.39、GTK 3 和 libmpv 2.x（客户端 API ≥ 2.5）。AppImage 仍需兼容的 glibc 和系统图形驱动，并非所有旧发行版均可运行。其他发行版可按下文从源码构建；没有 32 位 x86、32 位 ARM 或 Intel Mac 二进制包。
+Linux 构建基线为 Ubuntu 26.04；原生包依赖 glibc ≥ 2.39、GTK 3 和 libmpv（客户端 API 2.5 或更高的 2.x 版本）。桌面会话需提供 Secret Service（如 GNOME Keyring）用于账号安全存储。AppImage 仍需兼容的 glibc 和系统图形驱动；Linux x64 AppImage 内的 Ubuntu 运行库使用 x86-64-v3，旧款 Intel/AMD 机器优先尝试原生包，并非所有旧发行版均可运行。原生包可用的编解码器取决于发行版；若 Fedora 的系统库不支持某种视频格式，可选内置播放库的 AppImage。其他发行版可按下文从源码构建；没有 32 位 x86、32 位 ARM 或 Intel Mac 二进制包。
 
 ## 当前项目已有功能
 

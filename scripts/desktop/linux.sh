@@ -38,7 +38,7 @@ Architecture: $deb
 Maintainer: Vesper contributors <umbrella22@users.noreply.github.com>
 Section: video
 Priority: optional
-Depends: libc6 (>= 2.39), libstdc++6, libgtk-3-0t64 | libgtk-3-0, libsecret-1-0, libsqlite3-0, libmpv2 (>= 0.40)
+Depends: libc6 (>= 2.39), libstdc++6, libgles2, libegl1, libgtk-3-0t64 | libgtk-3-0, libsecret-1-0, gnome-keyring | keepassxc-full | kwallet6d, libsqlite3-0, libmpv2 (>= 0.40)
 Homepage: https://github.com/umbrella22/Vesper-Player-Demo
 Description: Vesper desktop media player
  Browse and play videos in a window with the Vesper playback SDK.
@@ -56,8 +56,8 @@ Summary: Vesper desktop media player
 License: Apache-2.0
 URL: https://github.com/umbrella22/Vesper-Player-Demo
 BuildArch: $rpm
-Requires: gtk3, libsecret, mpv-libs >= 0.40
-Requires: libmpv.so.2()(64bit), libsqlite3.so.0()(64bit)
+Requires: gtk3, libsecret, (gnome-keyring or kf6-kwallet or keepassxc), mpv-libs >= 0.40
+Requires: libmpv.so.2()(64bit), libsqlite3.so.0()(64bit), libGLESv2.so.2()(64bit), libEGL.so.1()(64bit)
 %global private_dsos ^lib(app|flutter_linux_gtk|flutter_secure_storage_linux_plugin|screen_retriever_linux_plugin|vesper_desktop|vesper_player_desktop_plugin|window_manager_plugin)[.]so
 %global __provides_exclude %{private_dsos}
 %global __requires_exclude %{private_dsos}

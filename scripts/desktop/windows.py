@@ -1,6 +1,7 @@
 """Create the portable ZIP with the matching MSYS2 libmpv dependency closure."""
 import ctypes
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -37,6 +38,14 @@ for f in (exe, root / "flutter_windows.dll", root / "vesper_desktop.dll", mpv):
     pe(f)
 subprocess.run([sys.executable, "scripts/desktop/notices.py", str(root / "licenses")], check=True)
 pool = {f.name.lower(): f for f in (prefix / "bin").glob("*.dll")}
+# Read the installed pacman database once. Spawning an emulated pacman twice
+# per DLL on ARM64 is slow and inspection should describe the exact binaries.
+owners_by_dll = {}
+bin_prefix = prefix.name.lower() + "/bin/"
+for manifest in (msys / "var/lib/pacman/local").glob("*/files"):
+    for line in manifest.read_text("utf-8").lower().splitlines():
+        if line.startswith(bin_prefix) and line.endswith(".dll"):
+            owners_by_dll[line.removeprefix(bin_prefix)] = manifest.parent
 queue, seen, owners = [mpv], set(), set()
 while queue:
     p = queue.pop()
@@ -50,19 +59,23 @@ while queue:
     shutil.copy2(p, dest)
     # Never copy system DLLs from Windows/System32, only MSYS2 package files.
     queue.extend(pool[n] for n in pe(p) if n in pool and n not in seen)
-    owners.add(subprocess.check_output([str(msys / "usr/bin/pacman.exe"), "-Qqo", "/" + prefix.name + "/bin/" + p.name], text=True).strip())
+    owners.add(owners_by_dll[n])
 lic = root / "licenses/MSYS2"
 lic.mkdir(parents=True)
 records = []
 msystem_prefix = {"x64": "mingw-w64-ucrt-x86_64-", "arm64": "mingw-w64-clang-aarch64-"}[arch]
-for pkg in sorted(owners):
+for db in sorted(owners):
+    desc = dict(block.split("\n", 1) for block in (db / "desc").read_text("utf-8").strip().split("\n\n") if "\n" in block)
+    pkg, version = desc["%NAME%"], desc["%VERSION%"]
     short = pkg.removeprefix(msystem_prefix)
     for src in (prefix / "share/licenses" / short, prefix / "share/licenses" / pkg):
         if src.is_dir():
             shutil.copytree(src, lic / short, dirs_exist_ok=True)
-    records.append(subprocess.check_output([str(msys / "usr/bin/pacman.exe"), "-Qi", pkg], text=True, errors="replace"))
-(lic / "PACKAGES.txt").write_text("\n".join(records), encoding="utf-8")
-(lic / "SOURCES.txt").write_text("Runtime packages and build recipes (PKGBUILD / upstream source archives): https://packages.msys2.org/ and https://github.com/msys2/MINGW-packages . See PACKAGES.txt for exact versions.\n", encoding="utf-8")
+    base = desc.get("%BASE%", pkg.replace(msystem_prefix, "mingw-w64-"))
+    filename = f"{base}-{version.split(':')[-1]}.src.tar.zst"
+    records.append({"package": pkg, "version": version, "license": desc.get("%LICENSE%", "").splitlines(),
+                    "upstream": desc.get("%URL%"), "source": "https://repo.msys2.org/mingw/sources/" + filename})
+(lic / "PACKAGES.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
 # MSYS is not on the end user's PATH. Exercise the shipped closure from the ZIP,
 # including lazy libmpv loading and the real native application window.
 for p in root.rglob("*.pdb"):
