@@ -1,6 +1,7 @@
 """Record exact Homebrew sources/licenses and reject non-relocatable runtime DLLs."""
-import ctypes
 import json
+import plistlib
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -31,12 +32,25 @@ for name in sorted(set(names)):
         shutil.copy2(formula, dst / "formula.rb")
     records.append({"formula":name,"version":prefix.name,"recipe":"https://formulae.brew.sh/formula/"+name})
 (notices / "sources.json").write_text(json.dumps(records, indent=2))
+# The SDK/Flutter plist floor may be older than the bundled Homebrew bottle.
+# Report the true minimum for this distribution, without changing source builds.
+info = app / "Contents/Info.plist"
+with info.open("rb") as f:
+    bundle = plistlib.load(f)
+def version(v):
+    return tuple(map(int, (v.split(".") + ["0", "0"])[:3]))
+minimum = bundle["LSMinimumSystemVersion"]
+binaries = [*frameworks.glob("*.dylib"), *(f / f.stem for f in frameworks.glob("*.framework")), app / "Contents/MacOS" / bundle["CFBundleExecutable"]]
+for binary in binaries:
+    builds = run("xcrun", "vtool", "-arch", "arm64", "-show-build", str(binary))
+    for v in re.findall(r"^\s*(?:minos|version) (\d+(?:\.\d+)+)", builds.split("ntools")[0], re.M):
+        if version(v) > version(minimum):
+            minimum = v
+subprocess.run(["plutil", "-replace", "LSMinimumSystemVersion", "-string", minimum, str(info)], check=True)
+print("Packaged minimum macOS:", minimum)
 for lib in frameworks.glob("*.dylib"):
     for line in run("otool", "-L", str(lib)).splitlines()[1:]:
         path = line.strip().split(" (", 1)[0]
         if not path.startswith(("@loader_path/", "@rpath/", "/usr/lib/", "/System/Library/")):
             raise ValueError(f"{lib.name}: non-relocatable dependency {path}")
-mpv = ctypes.CDLL(str((frameworks / "libmpv.2.dylib").resolve()))
-mpv.mpv_client_api_version.restype = ctypes.c_ulong
-v = mpv.mpv_client_api_version()
-assert v >> 16 == 2 and v & 65535 >= 5, hex(v)
+subprocess.run([sys.executable, "scripts/desktop/verify-mpv.py", str(frameworks / "libmpv.2.dylib")], check=True)

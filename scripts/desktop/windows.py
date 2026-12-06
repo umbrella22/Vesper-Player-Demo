@@ -27,7 +27,12 @@ def pe(path):
     image.close()
     return imports
 
+shutil.copy2("scripts/desktop/windows-prerequisites.txt", root / "README.txt")
 exe = root / "vesper_media.exe"
+with pefile.PE(str(exe)) as version_info:
+    info = version_info.VS_FIXEDFILEINFO[0]
+    binary_version = (info.FileVersionMS >> 16, info.FileVersionMS & 65535, info.FileVersionLS >> 16)
+    assert binary_version == tuple(map(int, ver.split("."))), binary_version
 for f in (exe, root / "flutter_windows.dll", root / "vesper_desktop.dll", mpv):
     pe(f)
 subprocess.run([sys.executable, "scripts/desktop/notices.py", str(root / "licenses")], check=True)
@@ -72,16 +77,7 @@ with zipfile.ZipFile(archive) as z:
     assert z.testzip() is None
     z.extractall(testdir)
 app = testdir / "Vesper"
-with os.add_dll_directory(str(app)):
-    lib = ctypes.CDLL(str(app / mpv.name))
-    lib.mpv_client_api_version.restype = ctypes.c_ulong
-    api = lib.mpv_client_api_version()
-    assert api >> 16 == 2 and (api & 0xffff) >= 5, hex(api)
-    lib.mpv_create.restype = ctypes.c_void_p
-    handle = lib.mpv_create()
-    assert handle
-    lib.mpv_terminate_destroy.argtypes = [ctypes.c_void_p]
-    lib.mpv_terminate_destroy(handle)
+subprocess.run([sys.executable, "scripts/desktop/verify-mpv.py", str(app / mpv.name)], check=True)
 proc = subprocess.Popen([str(app / exe.name)], cwd=app)
 try:
     import ctypes.wintypes as wt

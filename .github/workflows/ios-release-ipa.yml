@@ -1,13 +1,10 @@
 name: iOS Release IPAs
 
 on:
-  push:
-    tags:
-      - "*"
   workflow_dispatch:
     inputs:
       tag_name:
-        description: Existing release tag to build and attach the IPAs to
+        description: Existing release tag to build (Actions artifacts only)
         required: true
         type: string
   workflow_call:
@@ -18,7 +15,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ios-release-ipa-${{ inputs.tag_name || github.ref_name }}
@@ -179,10 +176,3 @@ jobs:
             artifacts/*-ios-playcover.ipa.sha256
           if-no-files-found: error
           retention-days: 30
-
-      - name: Attach IPA to GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ env.RELEASE_TAG_NAME }}
-          files: artifacts/*
-          fail_on_unmatched_files: true

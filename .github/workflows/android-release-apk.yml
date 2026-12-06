@@ -1,13 +1,10 @@
 name: Android Release APK
 
 on:
-  push:
-    tags:
-      - "*"
   workflow_dispatch:
     inputs:
       tag_name:
-        description: Existing release tag to build and attach the APK to
+        description: Existing release tag to build (Actions artifacts only)
         required: true
         type: string
   workflow_call:
@@ -27,7 +24,7 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-release-apk-${{ inputs.tag_name || github.ref_name }}
@@ -167,10 +164,3 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
           retention-days: 30
-
-      - name: Attach APK to GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ env.RELEASE_TAG_NAME }}
-          files: artifacts/*
-          fail_on_unmatched_files: true

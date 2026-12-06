@@ -14,7 +14,7 @@ work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 root="$work/root"; icon=macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png
 mkdir -p "$out" "$root/opt/vesper-media" "$root/usr/bin" "$root/usr/share/applications" "$root/usr/share/icons/hicolor/256x256/apps"
 cp -a "$bundle/." "$root/opt/vesper-media/"
-ln -s /opt/vesper-media/vesper_media "$root/usr/bin/vesper-media"
+ln -s ../../opt/vesper-media/vesper_media "$root/usr/bin/vesper-media"
 python3 scripts/desktop/notices.py "$root/opt/vesper-media/licenses"
 install -m644 "$icon" "$root/usr/share/icons/hicolor/256x256/apps/vesper-media.png"
 cat >"$root/usr/share/applications/vesper-media.desktop" <<'EOF'
@@ -57,7 +57,10 @@ License: Apache-2.0
 URL: https://github.com/umbrella22/Vesper-Player-Demo
 BuildArch: $rpm
 Requires: gtk3, libsecret, mpv-libs >= 0.40
-Requires: libmpv.so.2()(64bit)
+Requires: libmpv.so.2()(64bit), libsqlite3.so.0()(64bit)
+%global private_dsos ^lib(app|flutter_linux_gtk|flutter_secure_storage_linux_plugin|screen_retriever_linux_plugin|vesper_desktop|vesper_player_desktop_plugin|window_manager_plugin)[.]so
+%global __provides_exclude %{private_dsos}
+%global __requires_exclude %{private_dsos}
 %global __os_install_post %{nil}
 %description
 Browse and play videos in a window with the Vesper playback SDK.
@@ -97,23 +100,8 @@ chmod +x "$out/$prefix.AppImage"
 test -f "$work/test/squashfs-root/usr/vesper/runtime/libmpv.so.2"
 cmp "$bundle/lib/libapp.so" "$work/test/squashfs-root/usr/vesper/lib/libapp.so"
 # Verify the real libmpv API, including the closure extracted from the image.
-LD_LIBRARY_PATH="$work/test/squashfs-root/usr/vesper/runtime" python3 - <<'PYTHON'
-import ctypes
-mpv = ctypes.CDLL("libmpv.so.2")
-mpv.mpv_client_api_version.restype = ctypes.c_ulong
-v = mpv.mpv_client_api_version()
-assert v >> 16 == 2 and (v & 65535) >= 5, hex(v)
-PYTHON
-# Launch the unpacked portable application in a private display. Timeout is not
-# a pass: confirm the actual Flutter top-level window, then terminate our PID.
+runtime="$work/test/squashfs-root/usr/vesper/runtime"
+LD_LIBRARY_PATH="$runtime" python3 scripts/desktop/verify-mpv.py "$runtime/libmpv.so.2"
 export XDG_DATA_HOME="$work/home/data" XDG_CONFIG_HOME="$work/home/config" XDG_CACHE_HOME="$work/home/cache"
-xvfb-run -a dbus-run-session -- bash -euc '
-  "$1" >"$2" 2>&1 & app=$!; trap "kill $app 2>/dev/null || :" EXIT
-  for i in {1..90}; do
-    kill -0 "$app" || { cat "$2"; exit 1; }
-    if xdotool search --onlyvisible --name "^Vesper$" >/dev/null 2>&1; then exit 0; fi
-    sleep .5
-  done
-  cat "$2"; exit 1
-' _ "$work/test/squashfs-root/AppRun" "$work/window.log"
+xvfb-run -a dbus-run-session -- bash scripts/desktop/linux-window.sh "$work/test/squashfs-root/AppRun"
 (cd "$out"; for f in "$prefix".{deb,rpm,AppImage}; do sha256sum "$f" >"$f.sha256"; done)

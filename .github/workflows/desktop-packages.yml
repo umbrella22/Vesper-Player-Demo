@@ -120,6 +120,9 @@ jobs:
             windows) python scripts/desktop/windows.py "$APP_VERSION" "$TARGET_ARCH" dist ;;
             macos) bash scripts/desktop/macos.sh "$APP_VERSION" dist ;;
           esac
+      - name: Install and launch DEB and RPM on clean Debian and Fedora
+        if: runner.os == 'Linux'
+        run: bash scripts/desktop/test-native-packages.sh dist
       - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.os }}-${{ matrix.arch }}

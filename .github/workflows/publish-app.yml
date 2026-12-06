@@ -1,0 +1,80 @@
+name: Publish complete app release
+
+on:
+  workflow_call:
+    inputs:
+      tag_name:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Resume a Release Please draft with an existing tag
+        required: true
+        type: string
+
+permissions:
+  contents: read
+concurrency:
+  group: publish-app-${{ inputs.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Require an existing tagged draft before building
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^vesper_media-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true
+          gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha
+
+  android:
+    needs: draft
+    uses: ./.github/workflows/android-release-apk.yml
+    secrets: inherit
+    with:
+      tag_name: ${{ inputs.tag_name }}
+
+  ios:
+    needs: draft
+    uses: ./.github/workflows/ios-release-ipa.yml
+    with:
+      tag_name: ${{ inputs.tag_name }}
+
+  desktop:
+    needs: draft
+    uses: ./.github/workflows/desktop-packages.yml
+    with:
+      tag_name: ${{ inputs.tag_name }}
+
+  publish:
+    needs: [android, ios, desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag_name }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Verify every local and uploaded checksum before making the draft public
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag_name }}
+        run: |
+          python3 scripts/verify_release_assets.py "$TAG" dist
+          test "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true
+          gh release upload "$TAG" dist/* --clobber
+          gh release view "$TAG" --json assets,isDraft,tagName > "$RUNNER_TEMP/metadata.json"
+          python3 scripts/verify_release_assets.py "$TAG" dist "$RUNNER_TEMP/metadata.json"
+          gh release edit "$TAG" --draft=false --latest

@@ -1,0 +1,7 @@
+Vesper for Windows (64-bit)
+Extract the entire ZIP into one folder, then run vesper_media.exe.
+The ZIP includes the matching libmpv player and its MSYS2 dependencies.
+On a clean Windows installation, install Microsoft's Visual C++ v14
+Redistributable for the architecture of this ZIP if the runtime is missing.
+
+https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist

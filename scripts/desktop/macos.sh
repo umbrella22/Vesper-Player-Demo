@@ -20,6 +20,13 @@ hdiutil create -quiet -format UDZO -fs HFS+ -volname Vesper -srcfolder "$w/dmg" 
 hdiutil verify "$out/$name" >/dev/null
 mkdir "$w/mount"
 hdiutil attach -readonly -nobrowse -mountpoint "$w/mount" "$out/$name" >/dev/null
-rc=0; codesign --verify --deep --strict "$w/mount/Vesper.app" || rc=$?
-hdiutil detach "$w/mount" >/dev/null; test "$rc" = 0
+trap 'hdiutil detach "$w/mount" >/dev/null; rm -rf "$w"' EXIT
+codesign --verify --deep --strict "$w/mount/Vesper.app"
+# Only CI has a disposable user sandbox; never touch a developer's logged-in app.
+if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+  "$w/mount/Vesper.app/Contents/MacOS/vesper_media" >"$w/window.log" 2>&1 & pid=$!
+  rc=0; swift scripts/desktop/macos-window.swift "$pid" || rc=$?
+  kill "$pid" 2>/dev/null || :; wait "$pid" 2>/dev/null || :
+  if [[ "$rc" != 0 ]]; then cat "$w/window.log"; exit "$rc"; fi
+fi
 (cd "$out"; shasum -a 256 "$name" >"$name.sha256")
