@@ -92,7 +92,7 @@ Vesper 从未在任何平台上架和收费（包括 App Store、TestFlight 与 
 - App 根目录：当前 Flutter 仓库。
 - Flutter 业务代码：`lib/`。
 - 移动端和 macOS 的 Vesper Flutter 包来自 pub.dev；Android 的原生依赖由 Maven 解析，iOS 由 SwiftPM 解析。
-- Linux/Windows 的 `vesper_player_desktop` 是源码插件，从 SDK 的正式 Git 标签构建。运行 `flutter pub get --enforce-lockfile` 可验证提交的依赖锁。
+- 本仓库的 Linux/Windows 构建从 SDK 的正式 Git 标签获取 `vesper_player_desktop`。运行 `flutter pub get --enforce-lockfile` 可验证提交的依赖锁。
 - 原生辅助脚本：`scripts/`，详见 [`scripts/README.md`](scripts/README.md)。
 
 ```text
@@ -125,7 +125,9 @@ flutter run
 
 macOS、Linux 和 Windows 共用应用的 TV 首页、搜索和播放页，默认在**普通窗口**打开。浏览时可拖动标题栏；播放时画面延伸到窗口顶部，鼠标移出控件约 3 秒后标题和播放浮层收起。移动鼠标或按上下方向键可唤回；暂停或打开面板时不会自动隐藏。静音和音量条只控制当前视频，不改系统音量。
 
-`vesper_player_macos` 的 pub.dev 包自带双架构 SwiftPM 桥接，无需另下二进制。只有 Linux/Windows 插件使用与主包版本对应的 Git 标签，具体提交记录在 `pubspec.lock`。桌面宿主仍需准备 **libmpv**；不要把本机 SDK 路径、运行库或用户数据加入 Git。
+从 Vesper 0.15.0 起，`vesper_player_macos` 的 pub.dev 包自带 **Apple Silicon（arm64）** SwiftPM 桥接，不含 Intel 切片，也无需另下桥接库。
+
+Linux/Windows 默认使用锁文件中的同版本 Git 源码插件。若构建机不准备 Rust 工具链，可从 [SDK Release](https://github.com/umbrella22/Vesper/releases/tag/v0.15.0) 选择对应系统和架构（x64 或 arm64）的 Flutter ZIP，按同页 `SHA256SUMS.txt` 校验，在独立构建目录解压，并将 `vesper_player_desktop` 的依赖指向解压出的同名包目录。两种方式都需要宿主提供匹配架构的 **libmpv**；不要将本机依赖路径或用户数据提交到 Git。
 
 | 平台 | 运行条件 |
 | --- | --- |

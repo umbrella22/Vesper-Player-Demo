@@ -773,83 +773,83 @@ packages:
     dependency: "direct main"
     description:
       name: vesper_player
-      sha256: "87403071e9c8dcfbce5ae77ec23daa6394760cd952bb6745b590c5dbd3872804"
+      sha256: b7abfc7fe418f2484ead46ce0809686186a57dd4fb18e845363ff73e849f6245
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.15.0"
   vesper_player_android:
     dependency: transitive
     description:
       name: vesper_player_android
-      sha256: "8010d256461e196b629cc6d3c0edb7454d8fead059de771d0f932fa5d8ece0b0"
+      sha256: "4d8d060dc5c997fc0fca765854f8bca0bd137bbec7847e0474106c13f4a75290"
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.15.0"
   vesper_player_desktop:
     dependency: "direct main"
     description:
       path: "lib/flutter/vesper_player_desktop"
-      ref: "v0.14.0"
-      resolved-ref: a41b6797de50bfc36bf583483180f516efc226f1
+      ref: "v0.15.0"
+      resolved-ref: "5bebc01924b9825c72f3237e9d3fa33cf1010a8b"
       url: "https://github.com/umbrella22/Vesper.git"
     source: git
-    version: "0.14.0"
+    version: "0.15.0"
   vesper_player_external_playback:
     dependency: "direct main"
     description:
       name: vesper_player_external_playback
-      sha256: cbdacf8b319677e337921fea5e11be6dd9d3811e7d5dd7dadc79b33c15f95e93
+      sha256: "91e5812dcac7dc3651c4fb545ff16ed7cc0faa60220bc76a0943e0b60175aade"
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.15.0"
   vesper_player_ios:
     dependency: transitive
     description:
       name: vesper_player_ios
-      sha256: "8d1227d0ea285bd84a27c1adb6dd37fe76b66b2ac7ecac7ade195f0e0a21bc5b"
+      sha256: "03f371c586a8f850343ff8096beb303306f036b477a756332b314a963bcb79af"
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.15.0"
   vesper_player_macos:
     dependency: "direct main"
     description:
       name: vesper_player_macos
-      sha256: baf02ff46877c065bf0de6ff2f1d9da6d992b3149e45d6240acaa882d09ed845
+      sha256: d6d6be5096f3620b551180eda21a6447c9faecb0fe74c1ecbe995466bbe0c375
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.15.0"
   vesper_player_platform_interface:
     dependency: transitive
     description:
       name: vesper_player_platform_interface
-      sha256: b191127faa07e239a2891a7760bf2d06c80b5b0ee9618551dead5cc94d5e6bbe
+      sha256: dc7b507725bf17fbca3163b88aa2a97c7719c024c32787138cd9db69769aa10d
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.15.0"
   vesper_player_remux_ffmpeg:
     dependency: "direct main"
     description:
       name: vesper_player_remux_ffmpeg
-      sha256: "319049349be48eb8b28758443120d49bc78689445306761850e7df5c35239bfd"
+      sha256: "04914ce3ae1eadc91b0b7909f1ab4e3c255648b22ba01fb0e26d90f7218ad8b4"
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.15.0"
   vesper_player_source_normalizer_ffmpeg:
     dependency: "direct main"
     description:
       name: vesper_player_source_normalizer_ffmpeg
-      sha256: "9e5bf24e4b73f61e24aa50115c13912f68118091f1e354c870c43d93cd6dbf6d"
+      sha256: "1c0219ac6c5b09d5a26fb134ba7b8df0da0adaa38c4aee67c9159e09110ffc40"
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.15.0"
   vesper_player_ui:
     dependency: "direct main"
     description:
       name: vesper_player_ui
-      sha256: "5da19a9998bcf405c4888acdb564953a6d69674dbd7952f85117454adb1e6281"
+      sha256: e700b2accba259d7e00e0c477b1ef68a78f44d9e386c531525bcb1a802b2d042
       url: "https://pub.dev"
     source: hosted
-    version: "0.14.0"
+    version: "0.15.0"
   vm_service:
     dependency: transitive
     description:
