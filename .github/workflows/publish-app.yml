@@ -21,6 +21,11 @@ concurrency:
 
 jobs:
   draft:
+    # Draft releases are hidden from a read-only GITHUB_TOKEN even in public
+    # repositories. Only this no-checkout preflight and the final publisher
+    # require write access; the platform builders remain read-only.
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     steps:
