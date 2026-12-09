@@ -1,3 +1,4 @@
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -5,6 +6,8 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val appNdkVersion = "30.0.16248370"
 
 val configuredAndroidAbis =
     sequenceOf(
@@ -31,7 +34,7 @@ val releaseKeyPassword = providers.environmentVariable("VESPER_ANDROID_KEY_PASSW
 android {
     namespace = "dev.ikaros.vesper_player"
     compileSdk = 37
-    ndkVersion = "29.0.14206865"
+    ndkVersion = appNdkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -98,6 +101,15 @@ android {
                 "**/libvesper_remux_ffmpeg.so",
             )
             excludes += excludedAndroidAbiPatterns
+        }
+    }
+}
+
+// jni builds native code and otherwise uses the Flutter SDK's default NDK.
+rootProject.findProject(":jni")?.let { jniProject ->
+    jniProject.pluginManager.withPlugin("com.android.library") {
+        jniProject.extensions.getByType<LibraryAndroidComponentsExtension>().finalizeDsl { library ->
+            library.ndkVersion = appNdkVersion
         }
     }
 }

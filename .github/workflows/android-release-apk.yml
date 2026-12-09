@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 120
 
     env:
-      ANDROID_NDK_VERSION: 29.0.14206865
+      ANDROID_NDK_VERSION: 30.0.16248370
       RELEASE_TAG_NAME: ${{ inputs.tag_name || github.ref_name }}
 
     steps:
