@@ -131,6 +131,7 @@ final class BiliHubViewModel {
     if (client.sessionRevision == 0 && !client.hasAuthenticatedSession) {
       try {
         final cookies = await sessionStore.loadCookies();
+        if (_isBootstrapping.disposed) return;
         if (cookies.isNotEmpty && client.sessionRevision == 0) {
           client.restoreCookies(cookies);
         }
@@ -139,16 +140,19 @@ final class BiliHubViewModel {
       }
     }
 
-    await Future.wait(<Future<void>>[
-      loadHistory(),
-      loadFeed(),
-      refreshProfile(
-        clearInvalidSession: client.hasAuthenticatedSession,
-        persistIfLoggedIn: true,
-      ),
-    ]);
-
-    _isBootstrapping.value = false;
+    if (_isBootstrapping.disposed) return;
+    try {
+      await Future.wait(<Future<void>>[
+        loadHistory(),
+        loadFeed(),
+        refreshProfile(
+          clearInvalidSession: client.hasAuthenticatedSession,
+          persistIfLoggedIn: true,
+        ),
+      ]);
+    } finally {
+      if (!_isBootstrapping.disposed) _isBootstrapping.value = false;
+    }
   }
 
   Future<void> refreshAll() async {
@@ -160,7 +164,13 @@ final class BiliHubViewModel {
   }
 
   Future<void> loadHistory() async {
-    _history.value = await historyStore.loadEntries();
+    try {
+      final entries = await historyStore.loadEntries();
+      if (!_history.disposed) _history.value = entries;
+    } on Exception catch (error) {
+      // History is optional. Keep the last successful read on storage failure.
+      debugPrint('[BiliHub] history read failed: ${error.runtimeType}');
+    }
   }
 
   Future<void> loadFeed() async {
@@ -429,6 +439,7 @@ final class BiliHubViewModel {
   void dispose() {
     _profileRequestGeneration++;
     _feedRequestGeneration += 1;
+    _searchRequestGeneration += 1;
     directBvid.dispose();
     showsSearchResults.dispose();
     _feedItems.dispose();

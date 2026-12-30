@@ -1,6 +1,58 @@
 part of '../widget_test.dart';
 
 void _registerSettingsWidgetTests() {
+  for (final replaceSession in [false, true]) {
+    testWidgets(
+      'phone settings accepts only current cookies on mode read failure (changed=$replaceSession)',
+      (tester) async {
+        final root = (await tester.runAsync(
+          () => Directory.systemTemp.createTemp('settings-mode-failure-'),
+        ))!;
+        final invalid = File('${root.path}/invalid');
+        final store = BiliSessionStore(
+          baseDirectory: root,
+          legacyDirectory: root,
+        );
+        await tester.runAsync(() async {
+          await invalid.create();
+          await store.saveCookies({'SESSDATA': 'saved', 'bili_jct': 'csrf'});
+        });
+        final settings = AppSettingsStore(
+          baseDirectory: Directory(invalid.path),
+        );
+        final theme = AppThemeController(settings: settings);
+        final client = BiliClient();
+        addTearDown(() async {
+          await tester.pumpWidget(const SizedBox.shrink());
+          theme.dispose();
+          await tester.runAsync(() => root.delete(recursive: true));
+        });
+        await tester.pumpWidget(
+          AppThemeScope(
+            controller: theme,
+            child: MaterialApp(
+              home: BiliSettingsPage(
+                client: client,
+                sessionStore: store,
+                appSettings: settings,
+              ),
+            ),
+          ),
+        );
+        if (replaceSession) {
+          client.restoreCookies({'SESSDATA': 'new', 'bili_jct': 'csrf'});
+        }
+        await _pumpUntilFound(tester, find.text('根据设备自动选择界面'));
+        expect(find.text('已登录'), findsOneWidget);
+        expect(
+          client.snapshotCookies()['SESSDATA'],
+          replaceSession ? 'new' : 'saved',
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('phone settings applies the saved interface preference', (
     WidgetTester tester,
   ) async {

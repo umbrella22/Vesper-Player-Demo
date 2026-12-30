@@ -77,7 +77,7 @@ class _BiliSettingsPageState extends State<BiliSettingsPage> {
         BiliUiModeController(
           resolver: BiliUiModeResolver(appSettings: _appSettings),
         );
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -95,15 +95,17 @@ class _BiliSettingsPageState extends State<BiliSettingsPage> {
 
   Future<void> _load() async {
     final sessionRevision = _client.sessionRevision;
-    final values = await Future.wait<Object>([
-      _appSettings.getForceTvMode(),
-      if (sessionRevision == 0 && !_client.hasAuthenticatedSession)
-        _sessionStore.loadCookies()
-      else
-        Future.value(const <String, String>{}),
-    ]);
-    final forceTvMode = values[0] as bool;
-    final cookies = values[1] as Map<String, String>;
+    final shouldRestore =
+        sessionRevision == 0 && !_client.hasAuthenticatedSession;
+    final (forceTvMode, cookies) = await (
+      _appSettings.getForceTvMode().onError<Exception>((error, _) {
+        debugPrint('[Settings] mode read failed: ${error.runtimeType}');
+        return AppSettingsSnapshot.defaults.forceTvMode;
+      }),
+      shouldRestore
+          ? _sessionStore.loadCookies()
+          : Future.value(const <String, String>{}),
+    ).wait;
     if (!mounted) return;
     if (cookies.isNotEmpty && _client.sessionRevision == sessionRevision) {
       _client.restoreCookies(cookies);
