@@ -19,8 +19,8 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 1.19.0
 
 environment:
-  sdk: ^3.13.0
-  flutter: ">=3.47.2"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -31,26 +31,26 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  vesper_player: 0.15.0
-  vesper_player_macos: 0.15.0
-  vesper_player_desktop: 0.15.0
-  vesper_player_ui: 0.15.0
-  vesper_player_external_playback: 0.15.0
-  vesper_player_source_normalizer_ffmpeg: 0.15.0
-  vesper_player_remux_ffmpeg: 0.15.0
+  vesper_player: 0.16.0
+  vesper_player_macos: 0.16.0
+  vesper_player_desktop: 0.16.0
+  vesper_player_ui: 0.16.0
+  vesper_player_external_playback: 0.16.0
+  vesper_player_source_normalizer_ffmpeg: 0.16.0
+  vesper_player_remux_ffmpeg: 0.16.0
   crypto: ^3.0.8
-  cupertino_ui: ^1.1.7
-  material_ui: ^1.11.1
-  path_provider: ^2.1.6
+  cupertino_ui: ^1.1.8
+  material_ui: ^1.14.0
+  path_provider: ^2.1.7
   signals: ^7.1.0
 
   cupertino_icons: ^2.0.0
   flutter_secure_storage: ^11.2.0
-  liquid_glass_widgets: ^1.20.0
+  liquid_glass_widgets: ^1.35.0
   package_info_plus: ^10.2.2
   pub_semver: ^2.2.1
-  cached_network_image: ^4.0.7
-  flutter_cache_manager: ^3.5.0
+  cached_network_image: ^4.1.2
+  flutter_cache_manager: ^3.6.0
   qr: ^4.0.1
   window_manager: ^0.5.2
 

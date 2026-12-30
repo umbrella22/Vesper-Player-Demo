@@ -76,6 +76,59 @@ void main() {
     );
   }
 
+  for (final dismissible in [true, false]) {
+    testWidgets(
+      'translucent sheet respects dismissal policy (dismissible=$dismissible)',
+      (tester) async {
+        _setViewport(tester, const Size(320, 640));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppVisualTokens.mobileDarkTheme(),
+            builder: (context, child) => MediaQuery.withClampedTextScaling(
+              minScaleFactor: 1.5,
+              maxScaleFactor: 1.5,
+              child: child!,
+            ),
+            home: Builder(
+              builder: (context) => FilledButton(
+                onPressed: () => showMediaGlassSheet<void>(
+                  context: context,
+                  appearance: MediaGlassSheetAppearance.translucent,
+                  barrierDismissible: dismissible,
+                  builder: (context) => TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('完成'),
+                  ),
+                ),
+                child: const Text('打开'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('打开'));
+        await tester.pumpAndSettle();
+        final sheet = find.byType(GlassModalSheet);
+        final rect = tester.getRect(sheet);
+        expect(rect.height, lessThan(200));
+        await tester.dragFrom(
+          rect.topCenter + const Offset(0, 8),
+          const Offset(0, 160),
+        );
+        await tester.pumpAndSettle();
+        if (!dismissible) {
+          expect(sheet, findsOneWidget);
+          await tester.tapAt(const Offset(100, 100));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('完成'));
+          await tester.pumpAndSettle();
+        }
+        expect(sheet, findsNothing);
+        expect(find.text('打开'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   for (final appearance in MediaGlassSheetAppearance.values) {
     testWidgets('$appearance sheet follows keyboard opening and resizing', (
       tester,
@@ -107,7 +160,7 @@ void main() {
       await tester.pumpAndSettle();
       final sheet = appearance == MediaGlassSheetAppearance.readable
           ? find.byKey(const ValueKey<String>('media-readable-glass-sheet'))
-          : find.byType(GlassSheet);
+          : find.byType(GlassModalSheet);
       for (final keyboardHeight in [300.0, 440.0, 0.0]) {
         tester.view.viewInsets = FakeViewPadding(bottom: keyboardHeight);
         await tester.pumpAndSettle();

@@ -227,8 +227,10 @@ void main() {
     tester,
   ) async {
     String? result;
-    await tester.binding.setSurfaceSize(const Size(390, 640));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 640);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppVisualTokens.lightTheme(),
@@ -258,16 +260,16 @@ void main() {
     );
 
     await tester.tap(find.text('打开'));
-    await tester.pump(const Duration(milliseconds: 240));
-    expect(find.byType(GlassSheet), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassModalSheet), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(
-      tester.getSize(find.byType(GlassSheet)).height,
-      lessThanOrEqualTo(360),
+      tester.getSize(find.byType(GlassModalSheet)).height,
+      closeTo(320, 1),
     );
 
     await tester.tap(find.text('完成'));
-    await tester.pump(const Duration(milliseconds: 240));
+    await tester.pumpAndSettle();
     expect(result, 'done');
   });
 
@@ -300,7 +302,7 @@ void main() {
       const ValueKey<String>('media-readable-glass-sheet'),
     );
     expect(sheet, findsOneWidget);
-    expect(find.byType(GlassSheet), findsNothing);
+    expect(find.byType(GlassModalSheet), findsNothing);
     expect(tester.widget<Material>(sheet).color, AppVisualTokens.darkSurface);
     expect(tester.takeException(), isNull);
   });
@@ -365,7 +367,7 @@ void main() {
       find.byKey(const ValueKey<String>('media-readable-glass-sheet')),
       findsOneWidget,
     );
-    expect(find.byType(GlassSheet), findsNothing);
+    expect(find.byType(GlassModalSheet), findsNothing);
   });
 
   testWidgets('explicit translucent modals upgrade to readable in minimal glass or high contrast', (
@@ -680,7 +682,10 @@ void main() {
               ),
               AppFrostedScrollAppBar(
                 scrollController: controller,
-                child: const GlassAppBar(title: Text('Vesper')),
+                child: const GlassAppBar(
+                  surfaceStyle: GlassAppBarSurfaceStyle.transparent,
+                  title: Text('Vesper'),
+                ),
               ),
             ],
           ),

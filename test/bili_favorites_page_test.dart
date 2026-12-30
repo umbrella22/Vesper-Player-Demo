@@ -41,7 +41,7 @@ void main() {
         );
         expect(surface, findsOneWidget);
         expect(tester.widget<Material>(surface).color!.a, 1);
-        expect(find.byType(GlassSheet), findsNothing);
+        expect(find.byType(GlassModalSheet), findsNothing);
         expect(
           find.descendant(of: surface, matching: find.byType(GlassButton)),
           findsNothing,

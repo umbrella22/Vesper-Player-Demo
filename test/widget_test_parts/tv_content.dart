@@ -276,7 +276,7 @@ void _registerTvContentWidgetTests() {
       find.byKey(const ValueKey<String>('bili-tv-qr-login-surface')),
       findsOneWidget,
     );
-    expect(find.byType(GlassSheet), findsNothing);
+    expect(find.byType(GlassModalSheet), findsNothing);
     expect(
       FocusManager.instance.primaryFocus?.debugLabel,
       'tv_qr_login_refresh',

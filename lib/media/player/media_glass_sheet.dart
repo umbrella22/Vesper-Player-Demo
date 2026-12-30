@@ -1,4 +1,4 @@
-// liquid_glass_widgets 1.20.0 resolves CupertinoColors from flutter/cupertino.dart's CupertinoTheme.
+// liquid_glass_widgets resolves CupertinoColors from flutter/cupertino.dart's CupertinoTheme.
 // ignore: deprecated_member_use
 import 'package:flutter/cupertino.dart' as cupertino;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -154,40 +154,64 @@ Future<T?> showMediaGlassSheet<T>({
                       (MediaQuery.sizeOf(context).height *
                               maxContentHeightFactor)
                           .clamp(0.0, constraints.maxHeight);
-                  return Align(
-                    alignment: Alignment.bottomCenter,
-                    child: readable
-                        ? _ReadableMediaSheet(
-                            maxContentHeight: maxContentHeight,
-                            contentHandlesScrolling: contentHandlesScrolling,
-                            contentPadding: contentPadding,
-                            child: builder(context),
-                          )
-                        : ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight: maxContentHeight,
-                            ),
-                            child: cupertino.CupertinoTheme(
-                              data: cupertino.CupertinoThemeData(
-                                brightness: Theme.of(context).brightness,
-                              ),
-                              child: GlassSheet(
-                                quality: quality,
-                                topBorderRadius: AppVisualTokens.sheetRadius,
-                                bottomBorderRadius: AppVisualTokens.sheetRadius,
-                                margin: EdgeInsets.zero,
-                                padding: contentPadding,
-                                suppressInteractionOnChildren: true,
-                                enableSaturationGlow: false,
-                                child: Material(
-                                  type: MaterialType.transparency,
-                                  child: GlassInteractionSilence(
-                                    child: builder(context),
-                                  ),
-                                ),
-                              ),
-                            ),
+                  final child = builder(context);
+                  final content = contentHandlesScrolling
+                      ? Padding(padding: contentPadding, child: child)
+                      : SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          padding: contentPadding,
+                          child: child,
+                        );
+                  if (readable) {
+                    return Align(
+                      alignment: Alignment.bottomCenter,
+                      child: _ReadableMediaSheet(
+                        maxContentHeight: maxContentHeight,
+                        child: content,
+                      ),
+                    );
+                  }
+
+                  // The route owns the IME, safe area and margins. A fitted
+                  // GlassModalSheet positions itself within the remaining space.
+                  final route = ModalRoute.of(context)!;
+                  return cupertino.CupertinoTheme(
+                    data: cupertino.CupertinoThemeData(
+                      brightness: Theme.of(context).brightness,
+                    ),
+                    child: Stack(
+                      children: [
+                        GlassModalSheet(
+                          detents: const {GlassSheetDetent.fitted},
+                          fullSize: maxContentHeight,
+                          quality: quality,
+                          topBorderRadius: AppVisualTokens.sheetRadius,
+                          bottomBorderRadius: AppVisualTokens.sheetRadius,
+                          horizontalMargin: 0,
+                          bottomMargin: 0,
+                          // The drag indicator overlays the content.
+                          padding: const EdgeInsets.only(top: 20, bottom: 24),
+                          suppressInteractionOnChildren: true,
+                          enableSaturationGlow: false,
+                          dismissible: barrierDismissible,
+                          canDismiss: () =>
+                              barrierDismissible &&
+                              route.isCurrent &&
+                              route.popDisposition !=
+                                  RoutePopDisposition.doNotPop,
+                          onStateChanged: (state) {
+                            if (state == GlassSheetState.hidden &&
+                                route.isCurrent) {
+                              route.navigator?.pop();
+                            }
+                          },
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: GlassInteractionSilence(child: content),
                           ),
+                        ),
+                      ],
+                    ),
                   );
                 },
               ),
@@ -205,14 +229,10 @@ Future<T?> showMediaGlassSheet<T>({
 final class _ReadableMediaSheet extends StatelessWidget {
   const _ReadableMediaSheet({
     required this.maxContentHeight,
-    required this.contentHandlesScrolling,
-    required this.contentPadding,
     required this.child,
   });
 
   final double maxContentHeight;
-  final bool contentHandlesScrolling;
-  final EdgeInsetsGeometry contentPadding;
   final Widget child;
 
   @override
@@ -240,15 +260,7 @@ final class _ReadableMediaSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              Flexible(
-                child: contentHandlesScrolling
-                    ? Padding(padding: contentPadding, child: child)
-                    : SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        padding: contentPadding,
-                        child: child,
-                      ),
-              ),
+              Flexible(child: child),
             ],
           ),
         ),
@@ -420,9 +432,7 @@ final class _ReadableMediaGlassDialog<T> extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: MediaReadableSurface(
-              surfaceKey: const ValueKey<String>(
-                'media-readable-glass-dialog',
-              ),
+              surfaceKey: const ValueKey<String>('media-readable-glass-dialog'),
               borderRadius: BorderRadius.circular(18),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),

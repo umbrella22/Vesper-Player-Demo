@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/umbrella22/VesperPlayerKit.git",
       "state" : {
-        "revision" : "305caecacc0bdd371df110649a9fd16f580ef5b2",
-        "version" : "0.15.0"
+        "revision" : "82ac38fead31b3b07161fc26e9c24d341f690928",
+        "version" : "0.16.0"
       }
     }
   ],

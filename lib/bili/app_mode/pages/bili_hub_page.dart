@@ -504,6 +504,8 @@ class _BiliHubPageState extends State<BiliHubPage> {
                 ? AppFrostedScrollAppBar(
                     scrollController: _homeScrollController,
                     child: GlassAppBar(
+                      // AppFrostedScrollAppBar already paints the scroll blur.
+                      surfaceStyle: GlassAppBarSurfaceStyle.transparent,
                       toolbarHeight: _homeAppBarHeight,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       leading: _RegionMenuButton(
