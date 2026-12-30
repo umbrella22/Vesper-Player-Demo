@@ -233,7 +233,6 @@ class _OfflineCachePageState extends State<OfflineCachePage> {
     final canExport = entry.isCompleted && !entry.isUnplayable;
     final action = await showMediaGlassSheet<_OfflineEntryAction>(
       context: context,
-      appearance: MediaGlassSheetAppearance.readable,
       contentPadding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
       maxContentHeightFactor: 0.5,
       builder: (context) {

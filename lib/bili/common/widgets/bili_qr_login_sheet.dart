@@ -23,7 +23,6 @@ Future<BiliUserProfile?> showBiliQrLoginSheet({
     maxContentHeightFactor: 0.86,
     contentHandlesScrolling: true,
     contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
-    appearance: MediaGlassSheetAppearance.readable,
     builder: (_) =>
         BiliQrLoginSheet(client: client, sessionStore: sessionStore),
   );

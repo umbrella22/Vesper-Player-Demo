@@ -466,6 +466,23 @@ void main() {
     expect(scaffold.enableBackgroundSampling, isFalse);
   });
 
+  testWidgets('ordinary bars keep the scaffold edge fades', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AppGlassScaffold(
+          appBar: SizedBox(height: 44),
+          bottomBar: SizedBox(height: 60),
+          body: SizedBox.expand(),
+        ),
+      ),
+    );
+    final effect = tester.widget<GlassScrollEdgeEffect>(
+      find.byType(GlassScrollEdgeEffect),
+    );
+    expect(effect.fadeTop, isTrue);
+    expect(effect.fadeBottom, isTrue);
+  });
+
   testWidgets('reduced motion resolves shared transitions to zero', (
     tester,
   ) async {
@@ -660,54 +677,6 @@ void main() {
     expect(nodes.first.hasFocus, isTrue);
     expect(controller.offset, lessThan(downwardOffset));
     expect(controller.offset, closeTo(0, 0.1));
-  });
-
-  testWidgets('top bar frosts the whole surface after scrolling', (
-    tester,
-  ) async {
-    final controller = ScrollController();
-    addTearDown(controller.dispose);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppVisualTokens.lightTheme(),
-        home: Scaffold(
-          body: Stack(
-            children: [
-              ListView.builder(
-                controller: controller,
-                itemExtent: 60,
-                itemCount: 30,
-                itemBuilder: (context, index) => Text('row $index'),
-              ),
-              AppFrostedScrollAppBar(
-                scrollController: controller,
-                child: const GlassAppBar(
-                  surfaceStyle: GlassAppBarSurfaceStyle.transparent,
-                  title: Text('Vesper'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    BoxDecoration surfaceDecoration() {
-      final surface = tester.widget<DecoratedBox>(
-        find.byKey(AppFrostedScrollAppBar.surfaceKey),
-      );
-      return surface.decoration as BoxDecoration;
-    }
-
-    expect(surfaceDecoration().color!.a, 0);
-
-    await tester.drag(find.byType(ListView), const Offset(0, -120));
-    await tester.pump();
-
-    expect(surfaceDecoration().color!.a, greaterThan(0.8));
-    expect(find.byType(BackdropFilter), findsOneWidget);
   });
 
   testWidgets('only one focused content glass overlay is mounted', (

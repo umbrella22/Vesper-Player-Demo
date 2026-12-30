@@ -277,7 +277,6 @@ class _BiliHubPageState extends State<BiliHubPage> {
     if (isPortrait) {
       await showMediaGlassSheet<void>(
         context: context,
-        appearance: MediaGlassSheetAppearance.readable,
         contentHandlesScrolling: true,
         contentPadding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
         builder: (_) => _HomeCacheSurface(
@@ -367,7 +366,6 @@ class _BiliHubPageState extends State<BiliHubPage> {
       context: context,
       title: '需要登录',
       message: '分区内容需要登录后才能观看，请先登录 Bilibili 账号。',
-      appearance: MediaGlassDialogAppearance.readable,
       actions: const [
         MediaGlassDialogAction(label: '取消', value: false),
         MediaGlassDialogAction(label: '登录', value: true, isPrimary: true),
@@ -496,45 +494,15 @@ class _BiliHubPageState extends State<BiliHubPage> {
           child: AppGlassScaffold(
             backgroundColor: visualTheme.background,
             statusBarStyle: GlassStatusBarStyle.auto,
-            extendBody: true,
+            // Material wrappers hide the bars from GlassScaffold's detection
+            // (liquid_glass_widgets#744). Only the opaque fallback needs a fade.
+            topEdgeFade: false,
+            bottomEdgeFade: MediaQuery.highContrastOf(context),
             resizeToAvoidBottomInset: true,
             appBarHeight: _homeAppBarHeight,
             bottomBarHeight: AppGlassBottomNavigation.extent,
             appBar: selectedTab == BiliHubTab.home
-                ? AppFrostedScrollAppBar(
-                    scrollController: _homeScrollController,
-                    child: GlassAppBar(
-                      // AppFrostedScrollAppBar already paints the scroll blur.
-                      surfaceStyle: GlassAppBarSurfaceStyle.transparent,
-                      toolbarHeight: _homeAppBarHeight,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      leading: _RegionMenuButton(
-                        key: const ValueKey<String>('bili-home-region-button'),
-                        onTap: _openRegionHub,
-                      ),
-                      title: Text(
-                        _viewModel.showsSearchResults.value ? '搜索结果' : '推荐',
-                        key: const ValueKey<String>('bili-home-title'),
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: visualTheme.textPrimary,
-                              fontWeight: AppTypography.titleWeight,
-                            ),
-                      ),
-                      actions: [
-                        _AvatarButton(
-                          key: const ValueKey<String>(
-                            'bili-home-avatar-button',
-                          ),
-                          name: _viewModel.profilePendingVerification.value
-                              ? ''
-                              : _viewModel.profile.value.name,
-                          avatarUrl: _viewModel.profile.value.avatarUrl,
-                          onTap: _handleAccountEntry,
-                        ),
-                      ],
-                    ),
-                  )
+                ? _buildHomeAppBar(context)
                 : null,
             body: switch (selectedTab) {
               BiliHubTab.home => _buildHomeTab(),
@@ -582,6 +550,59 @@ class _BiliHubPageState extends State<BiliHubPage> {
           ),
         );
       },
+    );
+  }
+
+  GlassAppBar _buildHomeAppBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final visualTheme = AppVisualTheme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final solid =
+        MediaQuery.highContrastOf(context) ||
+        GlassAdaptiveScopeData.maybeOf(context)?.effectiveQuality ==
+            GlassQuality.minimal;
+    return GlassAppBar(
+      scrollController: _homeScrollController,
+      surfaceStyle: GlassAppBarSurfaceStyle.fullBlur,
+      surfaceAppearanceExtent: 56,
+      backdropBlurSigma: solid ? 0 : 18,
+      backdropTint: visualTheme.surface.withValues(
+        alpha: solid
+            ? 1
+            : isDark
+            ? 0.74
+            : 0.82,
+      ),
+      bottomBorder: BorderSide(
+        color: (isDark ? Colors.white : Colors.black).withValues(
+          alpha: isDark ? 0.16 : 0.08,
+        ),
+        width: 0.5,
+      ),
+      toolbarHeight: _homeAppBarHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      leading: _RegionMenuButton(
+        key: const ValueKey<String>('bili-home-region-button'),
+        onTap: _openRegionHub,
+      ),
+      title: Text(
+        _viewModel.showsSearchResults.value ? '搜索结果' : '推荐',
+        key: const ValueKey<String>('bili-home-title'),
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: visualTheme.textPrimary,
+          fontWeight: AppTypography.titleWeight,
+        ),
+      ),
+      actions: [
+        _AvatarButton(
+          key: const ValueKey<String>('bili-home-avatar-button'),
+          name: _viewModel.profilePendingVerification.value
+              ? ''
+              : _viewModel.profile.value.name,
+          avatarUrl: _viewModel.profile.value.avatarUrl,
+          onTap: _handleAccountEntry,
+        ),
+      ],
     );
   }
 

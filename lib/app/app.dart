@@ -1,18 +1,15 @@
 import 'dart:async';
 
-import 'package:vesper_media/app/services/app_settings_store.dart';
-// liquid_glass_widgets 1.20.0 resolves CupertinoColors from flutter/cupertino.dart's CupertinoTheme.
-// ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart' as cupertino;
+import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vesper_media/app/services/app_settings_store.dart';
+import 'package:vesper_media/media/design/app_visual_theme.dart';
 
 import 'design/app_theme_controller.dart';
 import 'desktop_platform.dart';
 import 'desktop_window_frame.dart';
-
-import 'package:vesper_media/media/design/app_visual_theme.dart';
 
 typedef AppSystemUiStyleBuilder = SystemUiOverlayStyle Function(
   Brightness brightness,
@@ -146,8 +143,10 @@ class _VesperAppState extends State<VesperApp> with WidgetsBindingObserver {
       themeAnimationCurve: Curves.easeOutCubic,
       builder: (context, child) {
         final theme = Theme.of(context);
-        return cupertino.CupertinoTheme(
-          data: cupertino.CupertinoThemeData(brightness: theme.brightness),
+        // Liquid Glass 1.x still reads SDK Cupertino themes and localizations.
+        // Keep the migration bridge above the navigator so overlays inherit both.
+        // ignore: deprecated_member_use
+        return cupertino.CupertinoUiCompatibilityBridge(
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: isTvMode
                 ? widget.host.tvSystemUiStyle ??

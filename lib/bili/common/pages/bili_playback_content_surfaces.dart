@@ -79,7 +79,6 @@ final class BiliPlaybackContentSurfaces implements MediaContentSurfaces {
   Future<String?> _showFavoriteFolderPicker(BuildContext context) async {
     final selection = await showMediaGlassSheet<BiliFavoriteSelection>(
       context: context,
-      appearance: MediaGlassSheetAppearance.readable,
       contentHandlesScrolling: true,
       maxContentHeightFactor: 0.82,
       contentPadding: EdgeInsets.zero,
@@ -102,7 +101,6 @@ final class BiliPlaybackContentSurfaces implements MediaContentSurfaces {
     final isPgc = detail.ownerMid <= 0 && detail.ownerName == '番剧';
     await showMediaGlassSheet<void>(
       context: context,
-      appearance: MediaGlassSheetAppearance.readable,
       contentHandlesScrolling: true,
       maxContentHeightFactor: 0.82,
       contentPadding: EdgeInsets.zero,

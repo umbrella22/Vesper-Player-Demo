@@ -284,7 +284,6 @@ class _BiliSettingsPageState extends State<BiliSettingsPage> {
     final controller = AppThemeScope.of(context);
     await showMediaGlassSheet<void>(
       context: context,
-      appearance: MediaGlassSheetAppearance.readable,
       maxContentHeightFactor: 0.62,
       builder: (sheetContext) {
         return Column(

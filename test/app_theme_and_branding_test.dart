@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-// Verifies flutter/cupertino.dart CupertinoTheme brightness sync required by liquid_glass_widgets.
+// Exercise the SDK Cupertino APIs still used by Liquid Glass 1.x.
 // ignore: deprecated_member_use
 import 'package:flutter/cupertino.dart' as cupertino;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +16,7 @@ import 'package:vesper_media/app/services/app_settings_store.dart';
 import 'package:vesper_media/app/system_presentation.dart';
 import 'package:vesper_media/media/models/media_detail.dart';
 import 'package:vesper_media/media/playback/media_listen_mode_view.dart';
+import 'package:vesper_media/media/player/media_glass_sheet.dart';
 import 'package:vesper_player/vesper_player.dart';
 
 void main() {
@@ -197,33 +198,82 @@ void main() {
       }
     });
 
-    testWidgets('VesperApp syncs flutter cupertino brightness with ThemeMode', (
-      tester,
-    ) async {
-      Brightness? cupertinoBrightness;
-      Brightness? materialBrightness;
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(platformBrightness: Brightness.light),
-          child: VesperApp(
-            appSettings: settings,
-            initialThemePreference: AppThemePreference.dark,
-            host: VesperAppHost(
-              homeBuilder: (context) {
-                cupertinoBrightness = cupertino.CupertinoTheme.brightnessOf(
-                  context,
-                );
-                materialBrightness = Theme.of(context).brightness;
-                return const SizedBox.shrink();
-              },
+    for (final brightness in Brightness.values) {
+      testWidgets(
+        'Cupertino and glass overlays follow forced ${brightness.name}',
+        (tester) async {
+          final dark = brightness == Brightness.dark;
+          tester.platformDispatcher.platformBrightnessTestValue = dark
+              ? Brightness.light
+              : Brightness.dark;
+          addTearDown(
+            tester.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
+          final tv = ValueNotifier(false);
+          addTearDown(tv.dispose);
+          await tester.pumpWidget(
+            LiquidGlassWidgets.wrap(
+              brightnessResolver: Theme.maybeBrightnessOf,
+              child: VesperApp(
+                appSettings: settings,
+                initialThemePreference: dark
+                    ? AppThemePreference.dark
+                    : AppThemePreference.light,
+                host: VesperAppHost(
+                  tvModeListenable: tv,
+                  homeBuilder: (_) => const Text('首页'),
+                ),
+              ),
             ),
-          ),
-        ),
-      );
+          );
+          await tester.pumpAndSettle();
 
-      expect(materialBrightness, Brightness.dark);
-      expect(cupertinoBrightness, Brightness.dark);
-    });
+          void checkTheme(String label, Brightness expected) {
+            final context = tester.element(find.text(label));
+            final theme = Theme.of(context);
+            expect(theme.brightness, expected);
+            expect(GlassTheme.brightnessOf(context), expected);
+            expect(cupertino.CupertinoTheme.brightnessOf(context), expected);
+            expect(
+              cupertino.CupertinoTheme.of(context).primaryColor,
+              theme.colorScheme.primary,
+            );
+            expect(cupertino.CupertinoLocalizations.of(context), isNotNull);
+          }
+
+          checkTheme('首页', brightness);
+          final dialog = showMediaGlassDialog<bool>(
+            context: tester.element(find.text('首页')),
+            title: '提示',
+            content: const Text('对话框'),
+            appearance: MediaGlassDialogAppearance.translucent,
+            actions: const [MediaGlassDialogAction(label: '确定', value: true)],
+          );
+          await tester.pumpAndSettle();
+          checkTheme('对话框', brightness);
+          tv.value = true;
+          await tester.pumpAndSettle();
+          checkTheme('对话框', Brightness.dark);
+          await tester.tap(find.text('确定'));
+          await tester.pumpAndSettle();
+          expect(await dialog, isTrue);
+
+          final sheet = showMediaGlassSheet<int>(
+            context: tester.element(find.text('首页')),
+            appearance: MediaGlassSheetAppearance.translucent,
+            builder: (_) => const Text('底部弹层'),
+          );
+          await tester.pumpAndSettle();
+          checkTheme('底部弹层', Brightness.dark);
+          tv.value = false;
+          await tester.pumpAndSettle();
+          checkTheme('底部弹层', brightness);
+          Navigator.of(tester.element(find.text('底部弹层'))).pop(7);
+          await tester.pumpAndSettle();
+          expect(await sheet, 7);
+        },
+      );
+    }
 
     testWidgets(
       'MediaListenModeView renders readable light ink when hosted under light theme',

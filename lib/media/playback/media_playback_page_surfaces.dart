@@ -516,7 +516,6 @@ extension _MediaPlaybackPageSurfaces on _MediaPlaybackPageState {
     try {
       await showMediaGlassSheet<void>(
         context: context,
-        appearance: MediaGlassSheetAppearance.readable,
         contentHandlesScrolling: true,
         contentPadding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
         maxContentHeightFactor: 0.7,

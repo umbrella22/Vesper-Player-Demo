@@ -127,7 +127,6 @@ class _BiliFavoritesTvViewState extends State<BiliFavoritesTvView> {
         await (widget.confirmRemoval?.call(count) ??
             showMediaGlassDialog<bool>(
               context: context,
-              appearance: MediaGlassDialogAppearance.readable,
               title: '移出收藏夹？',
               message: '将从当前收藏夹移出已选的 $count 个内容。',
               actions: const [
@@ -151,7 +150,6 @@ class _BiliFavoritesTvViewState extends State<BiliFavoritesTvView> {
   Future<void> _createFolder() async {
     final title = await showMediaGlassSheet<String>(
       context: context,
-      appearance: MediaGlassSheetAppearance.readable,
       contentHandlesScrolling: true,
       contentPadding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
       builder: (context) => _FolderCreateSheet(

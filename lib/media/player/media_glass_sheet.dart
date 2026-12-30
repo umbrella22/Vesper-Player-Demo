@@ -1,6 +1,3 @@
-// liquid_glass_widgets resolves CupertinoColors from flutter/cupertino.dart's CupertinoTheme.
-// ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart' as cupertino;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -175,43 +172,38 @@ Future<T?> showMediaGlassSheet<T>({
                   // The route owns the IME, safe area and margins. A fitted
                   // GlassModalSheet positions itself within the remaining space.
                   final route = ModalRoute.of(context)!;
-                  return cupertino.CupertinoTheme(
-                    data: cupertino.CupertinoThemeData(
-                      brightness: Theme.of(context).brightness,
-                    ),
-                    child: Stack(
-                      children: [
-                        GlassModalSheet(
-                          detents: const {GlassSheetDetent.fitted},
-                          fullSize: maxContentHeight,
-                          quality: quality,
-                          topBorderRadius: AppVisualTokens.sheetRadius,
-                          bottomBorderRadius: AppVisualTokens.sheetRadius,
-                          horizontalMargin: 0,
-                          bottomMargin: 0,
-                          // The drag indicator overlays the content.
-                          padding: const EdgeInsets.only(top: 20, bottom: 24),
-                          suppressInteractionOnChildren: true,
-                          enableSaturationGlow: false,
-                          dismissible: barrierDismissible,
-                          canDismiss: () =>
-                              barrierDismissible &&
-                              route.isCurrent &&
-                              route.popDisposition !=
-                                  RoutePopDisposition.doNotPop,
-                          onStateChanged: (state) {
-                            if (state == GlassSheetState.hidden &&
-                                route.isCurrent) {
-                              route.navigator?.pop();
-                            }
-                          },
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: GlassInteractionSilence(child: content),
-                          ),
+                  return Stack(
+                    children: [
+                      GlassModalSheet(
+                        detents: const {GlassSheetDetent.fitted},
+                        fullSize: maxContentHeight,
+                        quality: quality,
+                        topBorderRadius: AppVisualTokens.sheetRadius,
+                        bottomBorderRadius: AppVisualTokens.sheetRadius,
+                        horizontalMargin: 0,
+                        bottomMargin: 0,
+                        // The drag indicator overlays the content.
+                        padding: const EdgeInsets.only(top: 20, bottom: 24),
+                        suppressInteractionOnChildren: true,
+                        enableSaturationGlow: false,
+                        dismissible: barrierDismissible,
+                        canDismiss: () =>
+                            barrierDismissible &&
+                            route.isCurrent &&
+                            route.popDisposition !=
+                                RoutePopDisposition.doNotPop,
+                        onStateChanged: (state) {
+                          if (state == GlassSheetState.hidden &&
+                              route.isCurrent) {
+                            route.navigator?.pop();
+                          }
+                        },
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: GlassInteractionSilence(child: content),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -374,26 +366,21 @@ Future<T?> showMediaGlassDialog<T>({
           actions: actions,
         );
       }
-      return cupertino.CupertinoTheme(
-        data: cupertino.CupertinoThemeData(
-          brightness: Theme.of(dialogContext).brightness,
-        ),
-        child: GlassDialog(
-          title: title,
-          message: message,
-          content: content,
-          quality: quality,
-          maxWidth: maxWidth,
-          actions: [
-            for (final action in actions)
-              GlassDialogAction(
-                label: action.label,
-                isPrimary: action.isPrimary,
-                isDestructive: action.isDestructive,
-                onPressed: () => Navigator.of(dialogContext).pop(action.value),
-              ),
-          ],
-        ),
+      return GlassDialog(
+        title: title,
+        message: message,
+        content: content,
+        quality: quality,
+        maxWidth: maxWidth,
+        actions: [
+          for (final action in actions)
+            GlassDialogAction(
+              label: action.label,
+              isPrimary: action.isPrimary,
+              isDestructive: action.isDestructive,
+              onPressed: () => Navigator.of(dialogContext).pop(action.value),
+            ),
+        ],
       );
     },
   );

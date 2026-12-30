@@ -1,12 +1,8 @@
-import 'dart:ui' as ui;
-
-import 'package:flutter/services.dart';
-import 'package:signals/signals_flutter.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesper_media/media/design/app_icons.dart';
-
 import 'package:vesper_media/media/design/app_visual_theme.dart';
 
 import '../system_presentation.dart';
@@ -22,6 +18,8 @@ class AppGlassScaffold extends StatelessWidget {
     this.backgroundColor,
     this.statusBarStyle = GlassStatusBarStyle.none,
     this.extendBody = true,
+    this.topEdgeFade,
+    this.bottomEdgeFade,
     this.appBarHeight = 44,
     this.bottomBarHeight,
     this.resizeToAvoidBottomInset = false,
@@ -33,6 +31,8 @@ class AppGlassScaffold extends StatelessWidget {
   final Color? backgroundColor;
   final GlassStatusBarStyle statusBarStyle;
   final bool extendBody;
+  final bool? topEdgeFade;
+  final bool? bottomEdgeFade;
   final double appBarHeight;
   final double? bottomBarHeight;
   final bool resizeToAvoidBottomInset;
@@ -66,6 +66,8 @@ class AppGlassScaffold extends StatelessWidget {
         resizeToAvoidBottomInset: false,
         statusBarStyle: GlassStatusBarStyle.none,
         extendBody: extendBody,
+        topEdgeFade: topEdgeFade,
+        bottomEdgeFade: bottomEdgeFade,
         appBarHeight: appBarHeight,
         bottomBarHeight: bottomBarHeight,
       ),
@@ -1540,126 +1542,6 @@ class AppSectionLabel extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
-    );
-  }
-}
-
-class AppFrostedScrollAppBar extends StatefulWidget
-    implements PreferredSizeWidget {
-  const AppFrostedScrollAppBar({
-    super.key,
-    required this.scrollController,
-    required this.child,
-    this.height = 48,
-    this.fadeStart = 8,
-    this.fadeEnd = 56,
-  }) : assert(fadeEnd > fadeStart);
-
-  static const ValueKey<String> surfaceKey = ValueKey<String>(
-    'app-frosted-scroll-app-bar-surface',
-  );
-
-  final ScrollController scrollController;
-  final Widget child;
-  final double height;
-  final double fadeStart;
-  final double fadeEnd;
-
-  @override
-  Size get preferredSize => Size.fromHeight(height);
-
-  @override
-  State<AppFrostedScrollAppBar> createState() => _AppFrostedScrollAppBarState();
-}
-
-class _AppFrostedScrollAppBarState extends State<AppFrostedScrollAppBar> {
-  final _progress = signal(0.0);
-
-  @override
-  void initState() {
-    super.initState();
-    widget.scrollController.addListener(_syncProgress);
-    _syncProgress();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncProgress();
-    });
-  }
-
-  @override
-  void didUpdateWidget(AppFrostedScrollAppBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.scrollController != widget.scrollController) {
-      oldWidget.scrollController.removeListener(_syncProgress);
-      widget.scrollController.addListener(_syncProgress);
-    }
-    _syncProgress();
-  }
-
-  void _syncProgress() {
-    final controller = widget.scrollController;
-    _progress.value = controller.positions.length == 1
-        ? ((controller.offset - widget.fadeStart) /
-                  (widget.fadeEnd - widget.fadeStart))
-              .clamp(0.0, 1.0)
-        : 0;
-  }
-
-  @override
-  void dispose() {
-    widget.scrollController.removeListener(_syncProgress);
-    _progress.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final visualTheme = AppVisualTheme.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final solid =
-        MediaQuery.highContrastOf(context) ||
-        GlassAdaptiveScopeData.maybeOf(context)?.effectiveQuality ==
-            GlassQuality.minimal;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: SignalBuilder(
-            builder: (_) {
-              final progress = _progress.value;
-              final surface = DecoratedBox(
-                key: AppFrostedScrollAppBar.surfaceKey,
-                decoration: BoxDecoration(
-                  color: visualTheme.surface.withValues(
-                    alpha:
-                        progress *
-                        (solid
-                            ? 1
-                            : isDark
-                            ? 0.74
-                            : 0.82),
-                  ),
-                  border: Border(
-                    bottom: BorderSide(
-                      color: (isDark ? Colors.white : Colors.black).withValues(
-                        alpha: progress * (isDark ? 0.16 : 0.08),
-                      ),
-                      width: 0.5,
-                    ),
-                  ),
-                ),
-              );
-              if (solid || progress == 0) return surface;
-              final blur = 18 * progress;
-              return ClipRect(
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-                  child: surface,
-                ),
-              );
-            },
-          ),
-        ),
-        widget.child,
-      ],
     );
   }
 }

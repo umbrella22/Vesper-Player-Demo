@@ -392,7 +392,6 @@ class _BiliPlaybackPageState extends State<_BiliResolvedPlaybackPage> {
     final action = await showMediaGlassSheet<DanmakuEventAction>(
       context: context,
       contentHandlesScrolling: true,
-      appearance: MediaGlassSheetAppearance.readable,
       builder: (context) => SignalBuilder(
         builder: (_) => DanmakuEventSheet(
           event: event,
@@ -547,7 +546,6 @@ class _BiliPlaybackPageState extends State<_BiliResolvedPlaybackPage> {
     return showMediaGlassDialog<bool>(
       context: dialogContext,
       barrierDismissible: false,
-      appearance: MediaGlassDialogAppearance.readable,
       title: notice.title,
       message: notice.message,
       actions: const [
@@ -623,7 +621,6 @@ class _BiliPlaybackPageState extends State<_BiliResolvedPlaybackPage> {
   Future<void> _showCacheSheet() {
     return showMediaGlassSheet<void>(
       context: context,
-      appearance: MediaGlassSheetAppearance.readable,
       contentHandlesScrolling: true,
       contentPadding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
       builder: (_) => BiliCacheDownloadPanel(

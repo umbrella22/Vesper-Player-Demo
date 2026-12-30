@@ -422,7 +422,6 @@ class _BiliRegionVideoPageState extends State<BiliRegionVideoPage> {
     if (isPortrait) {
       await showMediaGlassSheet<void>(
         context: context,
-        appearance: MediaGlassSheetAppearance.readable,
         contentHandlesScrolling: true,
         contentPadding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
         builder: (_) => _RegionCacheSurface(

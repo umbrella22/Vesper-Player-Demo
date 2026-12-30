@@ -102,7 +102,6 @@ class _BiliFavoritesPageState extends State<BiliFavoritesPage> {
     FocusManager.instance.primaryFocus?.unfocus();
     final selected = await showMediaGlassSheet<BiliFavoriteOrder>(
       context: context,
-      appearance: MediaGlassSheetAppearance.readable,
       contentPadding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -226,7 +225,6 @@ class _BiliFavoritesPageState extends State<BiliFavoritesPage> {
   Future<void> _createFolder() async {
     final title = await showMediaGlassSheet<String>(
       context: context,
-      appearance: MediaGlassSheetAppearance.readable,
       contentHandlesScrolling: true,
       contentPadding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
       builder: (context) => _FolderCreateSheet(

@@ -81,6 +81,77 @@ void _registerAppShellWidgetTests() {
     semantics.dispose();
   });
 
+  for (final (brightness, highContrast, minimal) in [
+    (Brightness.light, false, false),
+    (Brightness.dark, false, false),
+    (Brightness.light, true, false),
+    (Brightness.dark, false, true),
+  ]) {
+    testWidgets('home bar tracks the feed without a second fade '
+        '(${brightness.name}, high contrast=$highContrast, minimal=$minimal)', (
+      tester,
+    ) async {
+      tester.platformDispatcher
+        ..platformBrightnessTestValue = brightness
+        ..textScaleFactorTestValue = 1.5
+        ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+          highContrast: highContrast,
+        );
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pumpMobileHub(
+        tester,
+        surfaceSize: const Size(320, 720),
+        feedItems: _tvFeedItems(40),
+        minimalGlass: minimal,
+      );
+
+      final feed = find.byType(CustomScrollView);
+      final controller = tester.widget<CustomScrollView>(feed).controller!;
+      final bar = find.byType(GlassAppBar);
+      final blur = find.descendant(
+        of: bar,
+        matching: find.byType(BackdropFilter),
+      );
+      final fades = tester.widgetList<GlassScrollEdgeEffect>(
+        find.ancestor(of: feed, matching: find.byType(GlassScrollEdgeEffect)),
+      );
+      expect(fades.any((effect) => effect.fadeTop), isFalse);
+      expect(fades.any((effect) => effect.fadeBottom), highContrast);
+      expect(
+        tester.widget<GlassAppBar>(bar).scrollController,
+        same(controller),
+      );
+      expect(blur, findsNothing);
+
+      final solid = minimal || highContrast;
+      final alpha = brightness == Brightness.dark ? 0.74 : 0.82;
+      for (final offset in [28.0, 56.0]) {
+        controller.jumpTo(offset);
+        await tester.pump();
+        final surface = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(of: bar, matching: find.byType(DecoratedBox)),
+            )
+            .map((box) => box.decoration)
+            .whereType<BoxDecoration>()
+            .singleWhere((d) => d.border?.bottom.width == 0.5);
+        expect(
+          surface.color!.a,
+          closeTo((solid ? 1 : alpha) * offset / 56, 0.001),
+        );
+        expect(blur, solid ? findsNothing : findsOneWidget);
+        expect(tester.getCenter(find.text('推荐')).dx, closeTo(160, 0.5));
+      }
+      controller.jumpTo(0);
+      await tester.pump();
+      expect(blur, findsNothing);
+    });
+  }
+
   for (final startMinimized in [false, true]) {
     testWidgets(
       'mobile search animates both directions from minimized=$startMinimized',
@@ -396,6 +467,7 @@ void _registerAppShellWidgetTests() {
       await tester.pump();
 
       final mineList = find.byType(ListView);
+      expect(find.byType(GlassAppBar), findsNothing);
       final mineController = tester.widget<ListView>(mineList).controller!;
       expect(mineController.offset, 0);
       expect(mineController.position.maxScrollExtent, greaterThan(40));
@@ -427,6 +499,13 @@ void _registerAppShellWidgetTests() {
             .controller!
             .offset,
         moreOrLessEquals(homeOffset, epsilon: 1),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(GlassAppBar),
+          matching: find.byType(BackdropFilter),
+        ),
+        findsOneWidget,
       );
 
       await tester.tapAt(tester.getCenter(find.text('我的').last));
@@ -835,6 +914,7 @@ void _registerAppShellWidgetTests() {
 Future<_FakeTvHomeClient> _pumpMobileHub(
   WidgetTester tester, {
   Size surfaceSize = const Size(390, 844),
+  bool minimalGlass = false,
   List<BiliFeedVideo>? feedItems,
   List<BiliSearchResult> searchResults = const <BiliSearchResult>[],
   _FakeTvHomeClient? client,
@@ -868,6 +948,15 @@ Future<_FakeTvHomeClient> _pumpMobileHub(
   await tester.pumpWidget(
     MaterialApp(
       theme: AppVisualTokens.mobileLightTheme(),
+      darkTheme: AppVisualTokens.mobileDarkTheme(),
+      highContrastTheme: AppVisualTokens.mobileLightHighContrastTheme(),
+      builder: minimalGlass
+          ? (_, child) => GlassAdaptiveScope(
+              maxQuality: GlassQuality.minimal,
+              initialQuality: GlassQuality.minimal,
+              child: child!,
+            )
+          : null,
       home: BiliHubPage(
         client: client,
         historyStore: BiliHistoryStore(
