@@ -125,7 +125,7 @@ extension _MediaPlaybackPageActions on _MediaPlaybackPageState {
     _mutate(() {
       _displayMode = _MediaPlaybackDisplayMode.listen;
     });
-    _syncPictureInPictureConfiguration();
+    unawaited(_syncPictureInPictureConfiguration());
   }
 
   Future<void> _returnToVideoMode({bool popOnFailure = false}) async {
@@ -150,7 +150,7 @@ extension _MediaPlaybackPageActions on _MediaPlaybackPageState {
     _mutate(() {
       _displayMode = _MediaPlaybackDisplayMode.video;
     });
-    _syncPictureInPictureConfiguration();
+    unawaited(_syncPictureInPictureConfiguration());
   }
 
   void _setCastingSurfaceOpen(bool value) {

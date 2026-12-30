@@ -663,11 +663,13 @@ void main() {
     bool reportGeometry = true,
     int initialPositionMs = 0,
     VesperPlayerSnapshot? initialSnapshot,
+    void Function(_ShellFakePlatform)? configurePlatform,
   }) async {
     final fakePlatform = installEnvironment(
       tester,
       initialSnapshot: initialSnapshot,
     );
+    configurePlatform?.call(fakePlatform);
     final resolvedAdapter = adapter ?? _ShellAdapter();
     final resolvedTarget = playbackTarget ?? target;
     final viewModel = MediaPlaybackViewModel(
@@ -3665,6 +3667,85 @@ void main() {
       await tester.pump();
     });
 
+    testWidgets('PiP configuration failure is reported only by the SDK', (
+      tester,
+    ) async {
+      final failure = StateError('configuration failed');
+      final reports = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = (details) {
+        if (details.library == 'vesper_player' &&
+            identical(details.exception, failure)) {
+          reports.add(details);
+        } else {
+          previous?.call(details);
+        }
+      };
+      try {
+        await pumpShell(
+          tester,
+          configurePlatform: (platform) {
+            platform.pictureInPictureConfigurationError = failure;
+          },
+        );
+        expect(reports, hasLength(1));
+        expect(tester.takeException(), isNull);
+      } finally {
+        FlutterError.onError = previous;
+      }
+    });
+
+    for (final failures in [0, 1, 2]) {
+      testWidgets(
+        'PiP availability retries only exceptions once (failures=$failures)',
+        (tester) async {
+          final playing = _shellSnapshot.copyWith(
+            playbackState: VesperPlaybackState.playing,
+          );
+          final harness = await pumpShell(
+            tester,
+            initialSnapshot: playing,
+            configurePlatform: (platform) {
+              platform.pictureInPictureFailures = failures;
+              platform.pictureInPictureAvailable = failures != 0;
+            },
+          );
+          final platform = harness.platform;
+          expect(platform.pictureInPictureAvailabilityCalls, 1);
+          final button = find.byKey(
+            const ValueKey<String>('enter-picture-in-picture'),
+          );
+          expect(button, findsNothing);
+          await tester.pump(const Duration(milliseconds: 550));
+          await tester.pump();
+          expect(button, failures == 1 ? findsOneWidget : findsNothing);
+          platform.emitSnapshot(playing);
+          await tester.pump(const Duration(seconds: 1));
+          expect(
+            platform.pictureInPictureAvailabilityCalls,
+            failures == 0 ? 1 : 2,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    testWidgets('PiP retry is cancelled when the player leaves the page', (
+      tester,
+    ) async {
+      final harness = await pumpShell(
+        tester,
+        initialSnapshot: _shellSnapshot.copyWith(
+          playbackState: VesperPlaybackState.playing,
+        ),
+        configurePlatform: (platform) => platform.pictureInPictureFailures = 1,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+      expect(harness.platform.pictureInPictureAvailabilityCalls, 1);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
       'reload reattaches picture in picture and resets availability polling',
       (tester) async {
@@ -4515,6 +4596,9 @@ final class _ShellFakePlatform extends VesperPlayerPlatform {
   final pictureInPictureConfigurations =
       <VesperPictureInPictureConfiguration>[];
   int pictureInPictureAvailabilityCalls = 0;
+  int pictureInPictureFailures = 0;
+  bool pictureInPictureAvailable = true;
+  Object? pictureInPictureConfigurationError;
   int failSelectSourceCallsRemaining = 0;
   int failPlayCallsRemaining = 0;
   final Map<int, Completer<void>> _disposeWaiters = <int, Completer<void>>{};
@@ -4729,6 +4813,7 @@ final class _ShellFakePlatform extends VesperPlayerPlatform {
     VesperPictureInPictureConfiguration configuration,
   ) async {
     pictureInPictureConfigurations.add(configuration);
+    if (pictureInPictureConfigurationError case final error?) throw error;
   }
 
   @override
@@ -4736,7 +4821,12 @@ final class _ShellFakePlatform extends VesperPlayerPlatform {
     String playerId,
   ) async {
     pictureInPictureAvailabilityCalls += 1;
-    return const VesperPictureInPictureAvailability(isAvailable: true);
+    if (pictureInPictureAvailabilityCalls <= pictureInPictureFailures) {
+      throw StateError('availability failed');
+    }
+    return VesperPictureInPictureAvailability(
+      isAvailable: pictureInPictureAvailable,
+    );
   }
 
   @override

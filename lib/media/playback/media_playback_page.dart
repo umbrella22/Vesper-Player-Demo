@@ -197,6 +197,7 @@ class _MediaPlaybackPageState extends State<MediaPlaybackPage>
   final Signal<bool> _pictureInPicturePresentation = Signal<bool>(false);
   bool _pictureInPictureSupported = false;
   bool _pictureInPictureAvailabilityPolled = false;
+  Timer? _pictureInPictureRetry;
 
   bool get _isTvMode =>
       widget.presentationMode == MediaPlaybackPresentationMode.tv;
@@ -397,7 +398,7 @@ class _MediaPlaybackPageState extends State<MediaPlaybackPage>
             _handlePictureInPictureEvent(event);
           }
         });
-        _syncPictureInPictureConfiguration();
+        unawaited(_syncPictureInPictureConfiguration());
         _maybePollPictureInPictureAvailability(controller.snapshot);
       }, onError: (Object _) {}),
     );
@@ -410,29 +411,33 @@ class _MediaPlaybackPageState extends State<MediaPlaybackPage>
     _pictureInPicturePresentation.value = false;
     _pictureInPictureSupported = false;
     _pictureInPictureAvailabilityPolled = false;
+    _pictureInPictureRetry?.cancel();
+    _pictureInPictureRetry = null;
   }
 
   /// TV 没有系统 PiP；听视频模式视频面不活跃，自动小窗只会得到黑窗，
   /// 因此仅手机/平板的视频模式启用（autoEnter = 播放中按 Home 自动小窗）。
-  void _syncPictureInPictureConfiguration() {
+  Future<void> _syncPictureInPictureConfiguration() async {
     final controller = _pictureInPictureController;
     if (controller == null) {
       return;
     }
     final enabled =
         !_isTvMode && _displayMode == _MediaPlaybackDisplayMode.video;
-    unawaited(
-      controller.setPictureInPictureConfiguration(
+    try {
+      await controller.setPictureInPictureConfiguration(
         VesperPictureInPictureConfiguration(
           enabled: enabled,
           autoEnter: enabled,
         ),
-      ),
-    );
+      );
+    } catch (_) {
+      // The SDK already reports the platform error. PiP is optional.
+    }
   }
 
   /// 顶栏小窗按钮的可见性。可用性依赖渲染面就绪，attached 时通常还未
-  /// 起播，因此首次进入 playing 后轮询一次。
+  /// 起播，因此首次进入 playing 后查询。仅在查询抛错时补试一次。
   void _maybePollPictureInPictureAvailability(VesperPlayerSnapshot snapshot) {
     if (_pictureInPictureSupported ||
         _pictureInPictureAvailabilityPolled ||
@@ -444,18 +449,35 @@ class _MediaPlaybackPageState extends State<MediaPlaybackPage>
       return;
     }
     _pictureInPictureAvailabilityPolled = true;
-    unawaited(
-      controller.isPictureInPictureAvailable().then((availability) {
-        if (!mounted || _pictureInPictureController != controller) {
-          return;
-        }
-        if (availability.isAvailable) {
-          _mutate(() {
-            _pictureInPictureSupported = true;
-          });
-        }
-      }),
-    );
+    unawaited(_pollPictureInPictureAvailability(controller));
+  }
+
+  Future<void> _pollPictureInPictureAvailability(
+    VesperPlayerController controller, {
+    bool retry = true,
+  }) async {
+    bool isCurrent() =>
+        mounted && identical(_pictureInPictureController, controller);
+    final VesperPictureInPictureAvailability availability;
+    try {
+      availability = await controller.isPictureInPictureAvailable();
+    } catch (error) {
+      if (!isCurrent()) return;
+      debugPrint('[PiP] availability query failed: ${error.runtimeType}');
+      // Keep the per-controller guard set: stage rebuilds must not start polls.
+      if (retry) {
+        _pictureInPictureRetry = Timer(const Duration(milliseconds: 500), () {
+          if (!isCurrent()) return;
+          unawaited(
+            _pollPictureInPictureAvailability(controller, retry: false),
+          );
+        });
+      }
+      return;
+    }
+    if (isCurrent() && availability.isAvailable) {
+      _mutate(() => _pictureInPictureSupported = true);
+    }
   }
 
   Future<void> _requestPictureInPicture() async {
