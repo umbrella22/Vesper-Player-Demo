@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.19.1](https://github.com/umbrella22/Vesper-Player-Demo/compare/vesper_media-v1.19.0...vesper_media-v1.19.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **app:** 避免历史或设置读取失败阻塞首页，忽略页面关闭后的异步结果 ([c514894](https://github.com/umbrella22/Vesper-Player-Demo/commit/c51489488e4b0a611cb63df97a5d111aaa8f1379))
+* **playback:** 处理画中画配置失败，查询异常时重试一次 ([39a0fbe](https://github.com/umbrella22/Vesper-Player-Demo/commit/39a0fbe91083d4fb663684beda5a71481014117d))
+* **ui:** 消除首页玻璃导航的重复渐隐并同步弹层主题 ([3b3b5ed](https://github.com/umbrella22/Vesper-Player-Demo/commit/3b3b5eda347b92e2518c3b70b46f19e9395f21f6))
+
+
+### Dependencies
+
+* **app:** 升级 Vesper 0.16.0 和 Liquid Glass 1.35.0 并迁移底部弹层 ([c3a3e32](https://github.com/umbrella22/Vesper-Player-Demo/commit/c3a3e3237e1ad69fb8618bb234433eb60a4199e8))
+
 ## [1.19.0](https://github.com/umbrella22/Vesper-Player-Demo/compare/vesper_media-v1.18.4...vesper_media-v1.19.0) (2026-12-06)
 
 
